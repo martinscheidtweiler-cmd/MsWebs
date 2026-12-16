@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import "./globals.css";
-import { ADDONS } from "./lib/addons-data";
+import "./ms-home.css";
+
 
 type Lang = "nl" | "fr" | "en";
 
@@ -300,62 +301,11 @@ const translations = {
   },
 };
 
-const PROJECTS = [
-  { id: "haarhuys", title: "'t Haarhuys", type: "Kapsalon · Curly Hair Specialist", tags: ["Kapsalon", "Webshop", "Dark", "Workshops"], accent: "#c97d4e", url: "/templates/haarhuys", external: false, image: "/portfolio/haarhuyspic.png" },
-  { id: "bomaco", title: "Bomaco Winter Jumping", type: "Springconcours · Events", tags: ["Paarden", "Events", "Meertalig", "Live"], accent: "#3b82f6", url: "https://bomaco-website.vercel.app/", external: true, image: "/portfolio/bomacopic.png" },
-  { id: "hippique", title: "Hippique.immo", type: "Vastgoed · Hippisch & Landelijk", tags: ["Vastgoed", "Luxury", "Paarden", "Cinematic"], accent: "#ed6e21", url: "/templates/alba-immo", external: false, image: "/portfolio/hippiquepic.png" },
-  { id: "vls", title: "VLS Verwarming", type: "Verwarming · Sanitair · Airco", tags: ["Verwarming", "Dark", "Animatie", "Lokaal"], accent: "#2563eb", url: "/templates/vls-verwarming", external: false, image: "/portfolio/vlspic.png" },
-  { id: "kapper", title: "Kapsalon Nijlen", type: "Barbershop · IMAD & Mahmoud", tags: ["Barbershop", "Rood", "Modern", "Reservaties"], accent: "#e53e3e", url: "/templates/kapper-nijlen", external: false, image: "/portfolio/kapsalonnijlenpic.png" },
-  { id: "edison", title: "Edison Electricity", type: "Elektricien · Nijlen & omgeving", tags: ["Elektricien", "Teal", "Noodservice"], accent: "#18b4c8", url: "/templates/edison-electricity", external: false },
-];
-
-const STORY_TESTIMONIALS: Record<Lang, { quote: string; author: string }[]> = {
-  nl: [
-    {
-      quote: "Binnen 2 dagen al een eerste versie, en het eindresultaat overtrof onze verwachtingen volledig. Eindelijk een website waar we trots op zijn!",
-      author: "Kapsalon, Antwerpen",
-    },
-    {
-      quote: "Sinds onze nieuwe website krijgen we wekelijks nieuwe aanvragen via Google. Top communicatie en alles werd perfect afgehandeld.",
-      author: "Vastgoedkantoor, Limburg",
-    },
-    {
-      quote: "Snel, professioneel en altijd bereikbaar voor aanpassingen. Onze klanten vinden de nieuwe site prachtig — aanrader voor elke zelfstandige!",
-      author: "Verwarmingsbedrijf, Mechelen",
-    },
-  ],
-  fr: [
-    {
-      quote: "Dès le 2e jour, une première version était prête, et le résultat final a totalement dépassé nos attentes. Enfin un site dont nous sommes fiers !",
-      author: "Salon de coiffure, Anvers",
-    },
-    {
-      quote: "Depuis notre nouveau site, nous recevons chaque semaine de nouvelles demandes via Google. Communication impeccable et tout a été parfaitement géré.",
-      author: "Agence immobilière, Limbourg",
-    },
-    {
-      quote: "Rapide, professionnel et toujours disponible pour les ajustements. Nos clients adorent le nouveau site — à recommander à tout indépendant !",
-      author: "Entreprise de chauffage, Malines",
-    },
-  ],
-  en: [
-    {
-      quote: "Within 2 days we already had a first version, and the end result completely exceeded our expectations. Finally a website we're proud of!",
-      author: "Hair salon, Antwerp",
-    },
-    {
-      quote: "Since our new website went live, we get new inquiries through Google every week. Great communication and everything was handled perfectly.",
-      author: "Real estate agency, Limburg",
-    },
-    {
-      quote: "Fast, professional and always available for adjustments. Our customers love the new site — highly recommended for any business owner!",
-      author: "Heating company, Mechelen",
-    },
-  ],
+const copy = {
+nl:{nav:["Diensten","Projecten","Gratis demo","Abonnementen"],tag:"Digital studio voor de paardenwereld",h1:"De paardenwereld.",h2:"Digitaal vooruit.",intro:"Websites, webshops, apps en veilingplatformen. Exclusief gebouwd voor bedrijven in de paardensector.",website:"Website laten maken",app:"App laten maken",note:"Geen opstartkosten. Eén vast maandabonnement op maat.",sectors:["Sportstallen","Fokkerij","Hippisch vastgoed","Kleding & lifestyle","Veilingen","Evenementen"],serviceTag:"01 / ONZE EXPERTISE",serviceTitle:"Alles wat jouw bedrijf digitaal nodig heeft.",serviceIntro:"Van een sterke eerste indruk tot software die je hele bedrijf ondersteunt.",services:[["Websites","Een premium website voor jouw stal, ruitersportbedrijf of vastgoedportfolio."],["Apps & software","Personeelsplanning, paardenbeheer en mobiele bedrijfsapps op maat."],["E-commerce","Webshops voor ruitersport, kleding, voeding en andere hippische producten."],["Veilingplatformen","Catalogi, registraties en online biedsystemen op maat."],["Hippisch vastgoed","Vastgoedpresentaties, zoekfilters en aanvragen voor paardenaccommodaties."],["Automatisering","Slimme workflows, koppelingen en AI voor dagelijkse bedrijfsprocessen."]],discover:"Bespreek je project",workTag:"02 / GESELECTEERD WERK",workTitle:"Van idee naar digitaal product.",workIntro:"Bekijk bestaande projecten en concepten uit de paardenwereld.",projectTypes:["Springconcours · Website","Hippisch vastgoed · Concept","Paardenmanagement · App"],view:"Bekijk project",all:"Volledig portfolio",demoTag:"03 / GRATIS TESTAPP",demoTitle:"Ervaar wat we bouwen.",demoText:"Probeer onze interactieve stalapp. Vink taken af, voeg eigen taken toe en ontdek hoe een digitale stalplanning werkt. Gratis en zonder account.",download:"Download gratis testapp",open:"Open online demo",demoNote:"HTML-bestand · Open in je browser · Fictieve gegevens",priceTag:"04 / ABONNEMENTEN",priceTitle:"Geen opstartkosten. Wel vooruitgang.",priceText:"Eén maandbedrag op maat van jouw project. Ontwikkeling, hosting en onderhoud binnen de afgesproken omvang. We bespreken de looptijd en functionaliteiten vooraf.",from:"Websites vanaf",month:"/maand",plans:"Bekijk websitepakket",book:"Plan een gesprek",login:"Klantengedeelte"},
+en:{nav:["Services","Work","Free demo","Subscriptions"],tag:"Digital studio for the horse industry",h1:"The horse world.",h2:"Digitally forward.",intro:"Websites, e-commerce, apps and auction platforms. Built exclusively for businesses in the horse industry.",website:"Build my website",app:"Build my app",note:"No setup fees. One tailored monthly subscription.",sectors:["Sport stables","Breeding","Equestrian real estate","Clothing & lifestyle","Auctions","Events"],serviceTag:"01 / OUR EXPERTISE",serviceTitle:"Everything your business needs, digitally.",serviceIntro:"From a strong first impression to software that supports your entire business.",services:[["Websites","A premium website for your stable, equestrian business or property portfolio."],["Apps & software","Staff scheduling, horse management and custom mobile business apps."],["E-commerce","Online stores for riding equipment, clothing, feed and other equestrian products."],["Auction platforms","Custom catalogues, registration and online bidding systems."],["Equestrian real estate","Property showcases, search filters and enquiries for horse facilities."],["Automation","Smart workflows, integrations and AI for everyday operations."]],discover:"Discuss your project",workTag:"02 / SELECTED WORK",workTitle:"From idea to digital product.",workIntro:"Explore existing projects and concepts from the horse industry.",projectTypes:["Show jumping · Website","Equestrian real estate · Concept","Horse management · App"],view:"View project",all:"Full portfolio",demoTag:"03 / FREE TEST APP",demoTitle:"Experience what we build.",demoText:"Try our interactive stable app. Complete tasks, add your own and explore digital stable planning. Free, with no account.",download:"Download free test app",open:"Open online demo",demoNote:"HTML file · Open in your browser · Fictional data",priceTag:"04 / SUBSCRIPTIONS",priceTitle:"No setup fees. Just progress.",priceText:"One monthly price tailored to your project. Development, hosting and maintenance within the agreed scope. We agree the term and features up front.",from:"Websites from",month:"/month",plans:"View website package",book:"Book a call",login:"Client area"},
+fr:{nav:["Services","Projets","Démo gratuite","Abonnements"],tag:"Studio digital pour le monde équestre",h1:"Le monde équestre.",h2:"Vers le numérique.",intro:"Sites web, boutiques, applications et plateformes d’enchères. Exclusivement pour les entreprises du secteur équestre.",website:"Créer mon site web",app:"Créer mon application",note:"Sans frais de démarrage. Un abonnement mensuel sur mesure.",sectors:["Écuries de sport","Élevage","Immobilier équestre","Mode & lifestyle","Enchères","Événements"],serviceTag:"01 / NOTRE EXPERTISE",serviceTitle:"Tout ce dont votre entreprise a besoin.",serviceIntro:"D'une première impression forte à un logiciel qui accompagne toute votre entreprise.",services:[["Sites web","Un site premium pour votre écurie, entreprise ou portefeuille immobilier."],["Applications & logiciels","Planning du personnel, gestion des chevaux et applications mobiles sur mesure."],["E-commerce","Boutiques pour équipement, vêtements, alimentation et produits équestres."],["Enchères","Catalogues, inscriptions et systèmes d’enchères en ligne sur mesure."],["Immobilier équestre","Présentations de biens, filtres et demandes de renseignements."],["Automatisation","Flux intelligents, intégrations et IA pour vos opérations."]],discover:"Discuter de votre projet",workTag:"02 / PROJETS CHOISIS",workTitle:"De l’idée au produit digital.",workIntro:"Découvrez des projets et concepts du monde équestre.",projectTypes:["Concours hippique · Site","Immobilier équestre · Concept","Gestion équestre · Application"],view:"Voir le projet",all:"Portfolio complet",demoTag:"03 / APPLICATION GRATUITE",demoTitle:"Découvrez ce que nous créons.",demoText:"Essayez notre application interactive. Cochez des tâches, ajoutez les vôtres et découvrez le planning digital. Gratuit et sans compte.",download:"Télécharger la démo",open:"Ouvrir la démo",demoNote:"Fichier HTML · Ouvrir dans votre navigateur · Données fictives",priceTag:"04 / ABONNEMENTS",priceTitle:"Sans frais de démarrage. Avancez.",priceText:"Un tarif mensuel adapté à votre projet. Développement, hébergement et maintenance dans le périmètre convenu. Durée et fonctionnalités définies ensemble.",from:"Sites à partir de",month:"/mois",plans:"Voir la formule web",book:"Prendre rendez-vous",login:"Espace client"}
 };
-
-const STORY_SLIDE_COUNT = 3;
-
 function getDays(lang: Lang) {
   const formatter = new Intl.DateTimeFormat(
     lang === "fr" ? "fr-BE" : lang === "en" ? "en-GB" : "nl-BE",
@@ -378,7 +328,7 @@ function isSlotTooSoon(date: string, time: string) {
 export default function Home() {
   const [lang, setLang] = useState<Lang>("nl");
   const t = translations[lang];
-  const storyTestimonials = STORY_TESTIMONIALS[lang];
+  const c = copy[lang];
   const days = useMemo(() => getDays(lang), [lang]);
 
   const [selectedDay, setSelectedDay] = useState("");
@@ -397,93 +347,16 @@ export default function Home() {
     inspiration_links: ["", "", ""], discuss_in_call: false,
   });
 
-  // Nav state
-  const [navScrolled, setNavScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Story state
-  const [storyIdx, setStoryIdx] = useState(0);
-
-  // Refs
-  const cursorDotRef = useRef<HTMLDivElement>(null);
-  const cursorGlowRef = useRef<HTMLDivElement>(null);
-  const portfolioRef = useRef<HTMLElement>(null);
-  const portfolioTrackRef = useRef<HTMLDivElement>(null);
-
-  // Custom cursor
-  useEffect(() => {
-    const dot = cursorDotRef.current;
-    const glow = cursorGlowRef.current;
-    if (!dot || !glow) return;
-    const onMove = (e: MouseEvent) => {
-      dot.style.left = e.clientX + "px";
-      dot.style.top = e.clientY + "px";
-      glow.style.left = e.clientX + "px";
-      glow.style.top = e.clientY + "px";
-    };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
-
-  // Nav scroll
-  useEffect(() => {
-    const onScroll = () => setNavScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Scroll reveal — uses .in class
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) entry.target.classList.add("in");
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -60px 0px" }
-    );
-    document.querySelectorAll(".reveal, .reveal-left, .reveal-right, .reveal-scale").forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  // Story carousel — auto-rotate, paused while user hovers
-  const [storyPaused, setStoryPaused] = useState(false);
-  useEffect(() => {
-    if (storyPaused) return;
-    const timer = setInterval(() => {
-      setStoryIdx((i) => (i + 1) % STORY_SLIDE_COUNT);
-    }, 6000);
-    return () => clearInterval(timer);
-  }, [storyPaused]);
-
-  const storyPrev = () => setStoryIdx((i) => (i - 1 + STORY_SLIDE_COUNT) % STORY_SLIDE_COUNT);
-  const storyNext = () => setStoryIdx((i) => (i + 1) % STORY_SLIDE_COUNT);
-
-  // Portfolio horizontal scroll
-  useEffect(() => {
-    const onScroll = () => {
-      const wrap = portfolioRef.current;
-      const track = portfolioTrackRef.current;
-      if (!wrap || !track) return;
-      const rect = wrap.getBoundingClientRect();
-      const totalScroll = wrap.offsetHeight - window.innerHeight;
-      const scrolled = -rect.top;
-      const progress = Math.max(0, Math.min(1, scrolled / totalScroll));
-      const maxTranslate = Math.max(0, track.scrollWidth - window.innerWidth + 120);
-      track.style.transform = `translateX(-${progress * maxTranslate}px)`;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   // Load booked slots
   useEffect(() => {
     async function loadBookedSlots() {
       setLoadingSlots(true);
-      const res = await fetch("/api/booked-slots");
-      const json = await res.json();
-      if (json.slots) setBookedSlots(json.slots);
+      try {
+        const res = await fetch("/api/booked-slots");
+        if (!res.ok) throw new Error("slots unavailable");
+        const json = await res.json();
+        if (json.slots) setBookedSlots(json.slots);
+      } catch { setError(t.generalError); return; }
       setLoadingSlots(false);
     }
     loadBookedSlots();
@@ -526,7 +399,7 @@ export default function Home() {
     setError("");
     setSuccess("");
     if (!form.name || !form.email) { setError(t.requiredError); return; }
-    if (!selectedDay || !selectedTime || selectedSlotBooked) { setError(t.bookedError); return; }
+    if (!selectedDay || !selectedTime || selectedSlotBooked || isSlotTooSoon(selectedDay, selectedTime)) { setError(t.bookedError); return; }
     setSending(true);
     try {
       const res = await fetch("/api/appointment", {
@@ -557,303 +430,32 @@ export default function Home() {
     }
   };
 
+  const choose = (service: string) => {
+    setSelectedPackage("");
+    setForm(prev => ({ ...prev, description: prev.description ? prev.description : service }));
+  };
   return (
-    <>
-      {/* ── CURSOR ── */}
-      <div ref={cursorDotRef} className="cursorDot" aria-hidden="true" />
-      <div ref={cursorGlowRef} className="cursorGlow" aria-hidden="true" />
-
-      {/* ── NAV ── */}
-      <header className={`lxNav${navScrolled ? " scrolled" : ""}`}>
-        <nav className="lxNavLinks">
-          <Link href="/portfolio">{t.portfolio}</Link>
-          <Link href="/pakket">{t.pakketLink}</Link>
-          <Link href="/login">{t.clientAreaLink}</Link>
+    <main className="ms-next" lang={lang}>
+      <header className="ms-nav"><div className="ms-shell ms-nav-inner">
+        <Link href="/" className="ms-brand"><span className="ms-mark">MS</span> webdesign<span style={{color:"#4265dd"}}>.</span></Link>
+        <nav className="ms-nav-links" aria-label="Main navigation">
+          {c.nav.map((item,i)=><a key={item} href={["#services","#work","#demo","#packages"][i]}>{item}</a>)}
         </nav>
-
-        <Link href="/" className="lxNavBrand">
-          <img src="/portfolio/logo.png" alt="MS Webdesign" />
-        </Link>
-
-        <div className="lxNavRight">
-          <div className="lxLang">
-            <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label="Taal">
-              <option value="nl">NL</option>
-              <option value="fr">FR</option>
-              <option value="en">EN</option>
-            </select>
-          </div>
-          <a href="#planning" className="lxNavCta"><span>{t.planningBtn}</span></a>
-          <button
-            className={`hamburger${mobileOpen ? " open" : ""}`}
-            aria-label="Menu"
-            onClick={() => setMobileOpen((v) => !v)}
-          >
-            <span /><span /><span />
-          </button>
-        </div>
-      </header>
-
-      <nav className={`mobileNav${mobileOpen ? " open" : ""}`}>
-        <Link href="/portfolio" onClick={() => setMobileOpen(false)}>{t.portfolio}</Link>
-        <Link href="/pakket" onClick={() => setMobileOpen(false)}>{t.pakketLink}</Link>
-        <Link href="/login" onClick={() => setMobileOpen(false)}>{t.clientAreaLink}</Link>
-        <a href="#planning" onClick={() => setMobileOpen(false)}>{t.planningBtn}</a>
-      </nav>
-
-      {/* ── HERO ── */}
-      <section className="hero">
-        <div className="heroOrbs" aria-hidden="true">
-          <div className="heroOrb1" />
-          <div className="heroOrb2" />
-          <div className="heroOrb3" />
-        </div>
-
-        <div className="heroContent">
-          <div className="heroTag">
-            MS Webdesign · Webdesign voor zelfstandigen &amp; KMO&apos;s
-          </div>
-          <h1 className="heroHeadline">
-            {t.heroLine1}<br />
-            <span className="gradWord">{t.heroAccentWord}</span>
-          </h1>
-          <p className="heroSub">{t.heroText}</p>
-          <div className="heroCtas">
-            <Link href="/portfolio" className="btnGrad">
-              {t.portfolioBtn} <span>→</span>
-            </Link>
-            <a href="#planning" className="btnOutline">{t.planningBtn}</a>
-          </div>
-        </div>
-
-        <div className="heroStats">
-          <div className="heroStat">
-            <div className="heroStatNum">{t.heroStat1Num}</div>
-            <span className="heroStatLabel">{t.heroStat1Label}</span>
-          </div>
-          <div className="heroStat">
-            <div className="heroStatNum">{t.heroStat2Num}</div>
-            <span className="heroStatLabel">{t.heroStat2Label}</span>
-          </div>
-          <div className="heroStat">
-            <div className="heroStatNum">{t.heroStat3Num}</div>
-            <span className="heroStatLabel">{t.heroStat3Label}</span>
-          </div>
-          <div className="heroStat">
-            <div className="heroStatNum">{t.heroStat4Num}</div>
-            <span className="heroStatLabel">{t.heroStat4Label}</span>
-          </div>
-        </div>
+        <div className="ms-nav-right"><Link href="/login">{c.login}</Link><select value={lang} aria-label="Language" onChange={e=>setLang(e.target.value as Lang)}><option value="nl">NL</option><option value="en">EN</option><option value="fr">FR</option></select><a className="ms-button small" href="#planning">{c.book} ↗</a></div>
+      </div></header>
+      <section className="ms-shell ms-hero">
+        <div className="ms-reveal"><div className="ms-kicker">{c.tag}</div><h1>{c.h1}<span>{c.h2}</span></h1><p>{c.intro}</p><div className="ms-actions"><a className="ms-button" href="#planning" onClick={()=>choose(c.website)}>{c.website} ↗</a><a className="ms-button secondary" href="#planning" onClick={()=>choose(c.app)}>{c.app} ↗</a></div><div className="ms-note">✓ {c.note}</div></div>
+        <div className="ms-scene" aria-hidden="true"><div className="ms-orbit"/><div className="ms-device"><div className="ms-device-bar"><i/><i/><i/></div><img src="/portfolio/hippiquepic.png" alt=""/></div><div className="ms-phone"><small>MS / STABLE DEMO</small><b>Today.</b><small>TRAINING & TASKS</small>{["Atlas · Flatwork","Nova · Jumping","Morning hay","Stable tasks"].map(x=><div key={x} className="ms-phone-row"><i/>{x}</div>)}</div><div className="ms-float-label"><span>WEB / APP / SOFTWARE</span>Made for the horse world.</div></div>
       </section>
-
-      {/* ── MARQUEE ── */}
-      <div className="marqueeStrip" aria-hidden="true">
-        <div className="marqueeTrack">
-          {[1, 2, 3].map((i) => (
-            <span key={i} className="marqueeItem">
-              {t.marqueeItems.split(" · ").map((item, idx) => (
-                <Fragment key={idx}>
-                  {item} <em>·</em>{" "}
-                </Fragment>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── REVIEWS — COMPACT CAROUSEL ── */}
-      <section className="storyWrap">
-        <div className="storyInner">
-          <div className="storyHead reveal">
-            <div className="sectionEye">{t.storyEye}</div>
-            <h2>{t.storyHeadingL1}<br />{t.storyHeadingL2}</h2>
-          </div>
-          <div
-            className="storyCarousel reveal"
-            onMouseEnter={() => setStoryPaused(true)}
-            onMouseLeave={() => setStoryPaused(false)}
-          >
-            <button className="storyArrow storyArrowPrev" onClick={storyPrev} aria-label="Previous">‹</button>
-            <div className="storyCard">
-              <div className="storyCardMedia">
-                {storyTestimonials.map((_, i) => (
-                  <video
-                    key={i}
-                    className={`storyCardVideo${storyIdx === i ? " active" : ""}`}
-                    src={`/story/file${i + 1}.mp4`}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                  />
-                ))}
-              </div>
-              <div className="storyCardContent">
-                {storyTestimonials.map((item, i) => (
-                  <div key={i} className={`storyCardText${storyIdx === i ? " active" : ""}`}>
-                    <p className="storyCardQuote">&ldquo;{item.quote}&rdquo;</p>
-                    <p className="storyCardAuthor">— {item.author}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <button className="storyArrow storyArrowNext" onClick={storyNext} aria-label="Next">›</button>
-          </div>
-          <div className="storyDots">
-            {storyTestimonials.map((_, i) => (
-              <button
-                key={i}
-                className={`storyDot${storyIdx === i ? " active" : ""}`}
-                onClick={() => setStoryIdx(i)}
-                aria-label={`Slide ${i + 1}`}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── PORTFOLIO — HORIZONTAL SCROLL ── */}
-      <section ref={portfolioRef as React.RefObject<HTMLElement>} className="portfolioWrap">
-        <div className="portfolioSticky">
-          <div className="portfolioHead">
-            <div>
-              <div className="sectionEye">{t.portfolio}</div>
-              <h2>{t.portfolioHeadingL1}<br />{t.portfolioHeadingL2}</h2>
-            </div>
-            <Link href="/portfolio">{t.portfolioViewAll}</Link>
-          </div>
-          <div ref={portfolioTrackRef} className="portfolioTrack">
-            {PROJECTS.map((p, i) => (
-              <a
-                key={p.id}
-                href={p.url}
-                target={p.external ? "_blank" : undefined}
-                rel={p.external ? "noopener noreferrer" : undefined}
-                className="pfCard"
-                onMouseMove={(e) => {
-                  const card = e.currentTarget;
-                  const rect = card.getBoundingClientRect();
-                  const x = (e.clientX - rect.left) / rect.width - 0.5;
-                  const y = (e.clientY - rect.top) / rect.height - 0.5;
-                  card.style.transform = `perspective(1000px) rotateY(${x * 14}deg) rotateX(${-y * 10}deg) scale(1.03)`;
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = "";
-                }}
-              >
-                {p.image ? (
-                  <div className="pfCardImgWrap">
-                    <img src={p.image} alt={p.title} className="pfCardImg" loading="lazy" />
-                  </div>
-                ) : (
-                  <div
-                    className="pfCardBg"
-                    style={{ background: `radial-gradient(ellipse 120% 120% at 50% 50%, ${p.accent}55, ${p.accent}11 50%, transparent)` }}
-                  />
-                )}
-                <div className="pfCardContent">
-                  <div className="pfCardType">{p.type}</div>
-                  <div className="pfCardTitle">{p.title}</div>
-                  <div className="pfCardTags">
-                    {p.tags.map((tag) => (
-                      <span key={tag} className="pfCardTag">{tag}</span>
-                    ))}
-                  </div>
-                </div>
-                <div className="pfCardNum">0{i + 1}</div>
-                <div className="pfCardLink">↗</div>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── PAKKETTEN + ADD-ONS ── */}
-      <section id="packages" className="pricingSection">
-        <div className="pricingInner">
-          <div className="pricingHead reveal">
-            <div className="sectionEye">{t.packageLabel}</div>
-            <h2>{t.pricingHeadingL1}<br />{t.pricingHeadingL2}</h2>
-            <p>{t.pricingSub}</p>
-          </div>
-
-          <div className="packComboGrid">
-            {/* ── Main package card ── */}
-            <article className="priceCard featured packMain reveal d1">
-              <div className="priceName">{t.packageName}</div>
-              <div className="priceNum">
-                <strong>{t.packagePrice}</strong>
-                <span>{t.perMonth}</span>
-              </div>
-              <p className="priceDesc">{t.packageNote}</p>
-              <ul className="priceFeatures">
-                {t.packageFeatures.map((f) => <li key={f}>{f}</li>)}
-              </ul>
-              <a
-                href="#planning"
-                className="priceCta"
-                onClick={() => setSelectedPackage(t.packageName)}
-              >
-                {t.planningBtn}
-              </a>
-            </article>
-
-            {/* ── Add-ons ── */}
-            <div className="packAddonsCol reveal d2">
-              <div className="packAddonsLabel">
-                <div className="sectionEye" style={{ marginBottom: 8 }}>{t.addonsEye}</div>
-                <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.65, marginBottom: 20 }}>
-                  {t.addonsSub}
-                </p>
-              </div>
-              <div className="addonsGrid2col">
-                {ADDONS[lang].slice(0, 3).map((addon, i) => (
-                  <div key={i} className="addonTile">
-                    <div className="addonTileIcon">{addon.icon}</div>
-                    <h4>{addon.title}</h4>
-                    <p>{addon.tagline}</p>
-                    <div className="addonTilePrice">{addon.price}{t.addonPerMonth}</div>
-                  </div>
-                ))}
-              </div>
-              <Link href="/pakket" className="addonsViewAll">
-                {t.viewAllAddons}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── HOE WERKT HET ── */}
-      <section className="pricingSection" style={{ background: "var(--bg)" }}>
-        <div className="pricingInner">
-          <div className="pricingHead reveal">
-            <div className="sectionEye">{t.howEye}</div>
-            <h2>{t.howHeadingL1}<br />{t.howHeadingL2}</h2>
-            <p>{t.howSub}</p>
-          </div>
-          <div className="pricingGrid">
-            {[
-              { num: "01", title: t.process1Title, text: t.process1Text },
-              { num: "02", title: t.process2Title, text: t.process2Text },
-              { num: "03", title: t.process3Title, text: t.process3Text },
-            ].map((step, i) => (
-              <div
-                key={step.num}
-                className={`priceCard reveal d${i + 1}`}
-                style={{ display: "flex", flexDirection: "column", gap: 0 }}
-              >
-                <div className="priceName">{step.num}</div>
-                <h3 style={{ fontSize: "clamp(20px,2.2vw,28px)", fontWeight: 800, letterSpacing: "-.05em", color: "#fff", marginBottom: 14 }}>
-                  {step.title}
-                </h3>
-                <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.75, flex: 1 }}>{step.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      <div className="ms-strip"><div className="ms-shell">{c.sectors.map(x=><span key={x}>{x}</span>)}</div></div>
+      <section className="ms-section ms-shell" id="services"><div className="ms-kicker">{c.serviceTag}</div><h2>{c.serviceTitle}</h2><p className="ms-intro">{c.serviceIntro}</p><div className="ms-grid">{c.services.map(([title,desc],i)=><article className="ms-tile" key={title}><span className="ms-tile-icon" aria-hidden="true">{["◫","▤","◇","↗","⌂","✳"][i]}</span><h3>{title}</h3><p>{desc}</p><a href="#planning" onClick={()=>choose(title)}>{c.discover} ↗</a></article>)}</div></section>
+      <section className="ms-section ms-work" id="work"><div className="ms-shell"><div className="ms-kicker">{c.workTag}</div><h2>{c.workTitle}</h2><p className="ms-intro">{c.workIntro}</p><div className="ms-grid">
+        <a className="ms-tile ms-project" href="https://bomaco-website.vercel.app/" target="_blank" rel="noopener noreferrer"><img src="/portfolio/bomacopic.png" alt="Bomaco Winter Jumping" loading="lazy"/><div className="ms-project-info"><small>{c.projectTypes[0]}</small><h3>Bomaco Winter Jumping</h3><span>{c.view} ↗</span></div></a>
+        <Link className="ms-tile ms-project" href="/templates/alba-immo"><img src="/portfolio/hippiquepic.png" alt="Hippique.immo concept" loading="lazy"/><div className="ms-project-info"><small>{c.projectTypes[1]}</small><h3>Hippique.immo</h3><span>{c.view} ↗</span></div></Link>
+        <a className="ms-tile ms-project" href="https://github.com/martinscheidtweiler-cmd/mako-stables" target="_blank" rel="noopener noreferrer"><div className="ms-demo-preview" style={{margin:22,transform:"none",boxShadow:"none"}}><small>MAKO / STABLES</small><h3>Stable management</h3><div>Training · Schedule</div><div>Horses · Care</div></div><div className="ms-project-info"><small>{c.projectTypes[2]}</small><h3>MaKo Stables</h3><span>{c.view} ↗</span></div></a>
+      </div><div className="ms-actions"><Link href="/portfolio" className="ms-button secondary">{c.all} ↗</Link></div></div></section>
+      <section className="ms-section ms-shell" id="demo"><div className="ms-demo"><div><div className="ms-kicker">{c.demoTag}</div><h2>{c.demoTitle}</h2><p className="ms-intro">{c.demoText}</p><div className="ms-actions"><a className="ms-button" href="/ms-stable-demo.html" download="MS-Stable-Demo.html">{c.download} ↓</a><a className="ms-button secondary" href="/ms-stable-demo.html" target="_blank" rel="noopener noreferrer">{c.open} ↗</a></div><p className="ms-note">{c.demoNote}</p></div><div className="ms-demo-preview" aria-hidden="true"><small>MS / WEBDESIGN · DEMO</small><h3>Stable tasks</h3>{["Morning hay","Clean boxes","Training — Atlas","Evening feed"].map((x,i)=><div key={x}><i>{i===0?"✓":"□"}</i>{x}</div>)}</div></div></section>
+      <section className="ms-section ms-shell" id="packages"><div className="ms-kicker">{c.priceTag}</div><h2>{c.priceTitle}</h2><p className="ms-intro">{c.priceText}</p><div className="ms-price"><div><p>{c.from}</p><strong>{t.packagePrice}</strong> {c.month}<p>Hosting · SSL · Maintenance</p></div><div className="ms-actions"><Link className="ms-button secondary" href="/pakket">{c.plans} ↗</Link><a className="ms-button" href="#planning">{c.book} ↗</a></div></div></section>
       {/* ── BOOKING / PLANNER ── */}
       <section id="planning" className="bookingSection">
         <div className="bookingInner">
@@ -911,6 +513,7 @@ export default function Home() {
               </div>
             ) : (
               <div className="plannerBox">
+                {loadingSlots && error && <p role="alert">{error}</p>}
                 <h3>{t.chooseDate}</h3>
                 <div className="dayGrid">
                   {days.map((day) => (
@@ -954,7 +557,7 @@ export default function Home() {
                 <button
                   type="button"
                   className="confirmBtn"
-                  disabled={loadingSlots || selectedSlotBooked || !selectedDay || !selectedTime}
+                  disabled={loadingSlots || selectedSlotBooked || !selectedDay || !selectedTime || isSlotTooSoon(selectedDay, selectedTime)}
                   onClick={() => setModalOpen(true)}
                 >
                   {t.continue}
@@ -965,23 +568,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer className="lxFooter">
-        <div className="lxFooterInner">
-          <div className="lxFooterBrand">
-            <img src="/portfolio/logo.png" alt="MS Webdesign" />
-            <p>{t.footerTagline}</p>
-          </div>
-          <nav className="lxFooterNav">
-            <Link href="/portfolio">{t.portfolio}</Link>
-            <a href="#packages">{t.packageLabel}</a>
-            <a href="#planning">{t.footerAppointment}</a>
-            <Link href="/login">{t.clientAreaLink}</Link>
-          </nav>
-          <div className="lxFooterCopy">© {new Date().getFullYear()} MS Webdesign</div>
-        </div>
-      </footer>
-
+      <footer className="ms-footer"><div className="ms-shell"><Link className="ms-brand" href="/">MS webdesign.</Link><span>© {new Date().getFullYear()} MS Webdesign</span><Link href="/login">{c.login}</Link><a href="#planning">{c.book}</a></div></footer>
       {/* ── BOOKING MODAL ── */}
       {modalOpen && (
         <div className="bookingOverlay" onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}>
@@ -1089,6 +676,6 @@ export default function Home() {
           </div>
         </div>
       )}
-    </>
+    </main>
   );
 }
