@@ -1,1 +1,1 @@
-Horse Profile.JPG — MarkBuckawicki, CC0 1.0 (public domain dedication). https://commons.wikimedia.org/wiki/File:Horse_Profile.JPG . Remote image, with a neutral background fallback if unavailable.
+Editorial horse photograph: Karin Zabret, Unsplash, https://unsplash.com/photos/a-brown-horse-standing-in-the-dark-with-a-saddle-W7vc1_6dQZE (Unsplash License). Fallback: Horse Profile.JPG, Wikimedia Commons, CC0 1.0, https://commons.wikimedia.org/wiki/File:Horse_Profile.JPG . Images are remotely hosted; the design has a dark neutral fallback.
