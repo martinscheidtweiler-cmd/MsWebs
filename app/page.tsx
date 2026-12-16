@@ -432,30 +432,48 @@ export default function Home() {
 
   const choose = (service: string) => {
     setSelectedPackage("");
-    setForm(prev => ({ ...prev, description: prev.description ? prev.description : service }));
+    setForm(prev => ({ ...prev, description: service }));
   };
+  useEffect(() => {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const elements = Array.from(document.querySelectorAll("[data-motion]"));
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.remove("ms-wait"); observer.unobserve(entry.target); }
+    }), { threshold: .12 });
+    elements.forEach(el => { if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add("ms-wait"); observer.observe(el); });
+    return () => observer.disconnect();
+  }, []);
+  const headline = {
+    nl: {first:"Gemaakt voor de", second:"paardenwereld.", web:"Jouw bedrijf.\nJouw website.", apps:"Alles onder controle.", details:"Meer dan een website.", work:"Werk dat voor zich spreekt.", demo:"Probeer het zelf.", price:"Geen opstartkosten.", price2:"Alleen een maandabonnement.", footer:"Digital design & technology voor de paardenwereld."},
+    en: {first:"Built for the", second:"horse world.", web:"Your business.\nYour website.", apps:"Everything in sync.", details:"More than a website.", work:"Work that speaks for itself.", demo:"Experience it yourself.", price:"No setup fees.", price2:"Just a monthly subscription.", footer:"Digital design & technology for the horse industry."},
+    fr: {first:"Conçu pour le",second:"monde équestre.",web:"Votre entreprise.\nVotre site.",apps:"Tout sous contrôle.",details:"Plus qu’un site web.",work:"Des projets qui parlent.",demo:"Essayez par vous-même.",price:"Sans frais de démarrage.",price2:"Un abonnement mensuel.",footer:"Design digital et technologie pour le monde équestre."}
+  }[lang];
+  const dashboard = (
+    <div className="ms-dashboard" aria-hidden="true"><aside className="ms-dash-sidebar"><b>MS / STABLE</b><span>Overview</span><span>Horses</span><span>Training</span><span>Staff</span><span>Health</span></aside><div className="ms-dash-main"><small>DEMO WORKSPACE / TODAY</small><h3>Good morning.</h3><small>DAILY PLAN</small>{[["09:00 · Atlas","Flatwork"],["10:30 · Nova","Jumping"],["11:00 · Rio","Walker"],["16:00 · Stable","Evening feed"]].map(([label,status])=><div key={label} className="ms-dash-row"><span>{label}</span><span>{status}</span></div>)}<div className="ms-dash-meter"/></div></div>
+  );
   return (
     <main className="ms-next" lang={lang}>
       <header className="ms-nav"><div className="ms-shell ms-nav-inner">
-        <Link href="/" className="ms-brand"><span className="ms-mark">MS</span> webdesign<span style={{color:"#4265dd"}}>.</span></Link>
-        <nav className="ms-nav-links" aria-label="Main navigation">
-          {c.nav.map((item,i)=><a key={item} href={["#services","#work","#demo","#packages"][i]}>{item}</a>)}
-        </nav>
-        <div className="ms-nav-right"><Link href="/login">{c.login}</Link><select value={lang} aria-label="Language" onChange={e=>setLang(e.target.value as Lang)}><option value="nl">NL</option><option value="en">EN</option><option value="fr">FR</option></select><a className="ms-button small" href="#planning">{c.book} ↗</a></div>
+        <Link href="/" className="ms-brand"><b>MS</b> webdesign.</Link>
+        <nav className="ms-nav-links" aria-label="Main navigation"><a href="#websites">{c.services[0][0]}</a><a href="#apps">{c.services[1][0]}</a><Link href="/portfolio">{c.nav[1]}</Link><Link href="/pakket">{c.nav[3]}</Link><a href="#demo">{c.nav[2]}</a></nav>
+        <div className="ms-nav-right"><Link href="/login">{c.login}</Link><select value={lang} aria-label="Language" onChange={e=>setLang(e.target.value as Lang)}><option value="nl">NL</option><option value="en">EN</option><option value="fr">FR</option></select><a className="ms-button small" href="#planning">{c.book}</a></div>
       </div></header>
-      <section className="ms-shell ms-hero">
-        <div className="ms-reveal"><div className="ms-kicker">{c.tag}</div><h1>{c.h1}<span>{c.h2}</span></h1><p>{c.intro}</p><div className="ms-actions"><a className="ms-button" href="#planning" onClick={()=>choose(c.website)}>{c.website} ↗</a><a className="ms-button secondary" href="#planning" onClick={()=>choose(c.app)}>{c.app} ↗</a></div><div className="ms-note">✓ {c.note}</div></div>
-        <div className="ms-scene" aria-hidden="true"><div className="ms-orbit"/><div className="ms-device"><div className="ms-device-bar"><i/><i/><i/></div><img src="/portfolio/hippiquepic.png" alt=""/></div><div className="ms-phone"><small>MS / STABLE DEMO</small><b>Today.</b><small>TRAINING & TASKS</small>{["Atlas · Flatwork","Nova · Jumping","Morning hay","Stable tasks"].map(x=><div key={x} className="ms-phone-row"><i/>{x}</div>)}</div><div className="ms-float-label"><span>WEB / APP / SOFTWARE</span>Made for the horse world.</div></div>
+      <section className="ms-hero">
+        <div className="ms-hero-copy ms-enter"><div className="ms-kicker">MS WEBDESIGN / DIGITAL STUDIO</div><h1>{headline.first}<span>{headline.second}</span></h1><p>{c.intro}</p><div className="ms-actions"><a className="ms-button" href="#websites">{c.website}</a><a className="ms-button secondary" href="#apps">{c.app}</a></div><p className="ms-note">{c.note}</p></div>
+        <div className="ms-scene" aria-hidden="true" onPointerMove={e=>{if(e.pointerType!=="mouse")return;const rect=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--rx",((.5-(e.clientY-rect.top)/rect.height)*7)+"deg");e.currentTarget.style.setProperty("--ry",(((e.clientX-rect.left)/rect.width-.5)*9)+"deg")}} onPointerLeave={e=>{e.currentTarget.style.setProperty("--rx","0deg");e.currentTarget.style.setProperty("--ry","0deg")}}>
+          <div className="ms-stage"><div className="ms-stage-shadow"/><div className="ms-laptop"><div className="ms-laptop-screen"><img src="/portfolio/hippiquepic.png" alt="" fetchPriority="high"/></div><div className="ms-laptop-base"/></div><div className="ms-phone"><small>MS / STABLE</small><b>Today.</b><div className="ms-phone-progress"/><small>DAILY PLAN</small>{["Atlas · Flatwork","Nova · Jumping","Morning hay","Stable tasks"].map(x=><div className="ms-phone-row" key={x}><i/>{x}</div>)}</div></div>
+        </div>
       </section>
       <div className="ms-strip"><div className="ms-shell">{c.sectors.map(x=><span key={x}>{x}</span>)}</div></div>
-      <section className="ms-section ms-shell" id="services"><div className="ms-kicker">{c.serviceTag}</div><h2>{c.serviceTitle}</h2><p className="ms-intro">{c.serviceIntro}</p><div className="ms-grid">{c.services.map(([title,desc],i)=><article className="ms-tile" key={title}><span className="ms-tile-icon" aria-hidden="true">{["◫","▤","◇","↗","⌂","✳"][i]}</span><h3>{title}</h3><p>{desc}</p><a href="#planning" onClick={()=>choose(title)}>{c.discover} ↗</a></article>)}</div></section>
-      <section className="ms-section ms-work" id="work"><div className="ms-shell"><div className="ms-kicker">{c.workTag}</div><h2>{c.workTitle}</h2><p className="ms-intro">{c.workIntro}</p><div className="ms-grid">
-        <a className="ms-tile ms-project" href="https://bomaco-website.vercel.app/" target="_blank" rel="noopener noreferrer"><img src="/portfolio/bomacopic.png" alt="Bomaco Winter Jumping" loading="lazy"/><div className="ms-project-info"><small>{c.projectTypes[0]}</small><h3>Bomaco Winter Jumping</h3><span>{c.view} ↗</span></div></a>
-        <Link className="ms-tile ms-project" href="/templates/alba-immo"><img src="/portfolio/hippiquepic.png" alt="Hippique.immo concept" loading="lazy"/><div className="ms-project-info"><small>{c.projectTypes[1]}</small><h3>Hippique.immo</h3><span>{c.view} ↗</span></div></Link>
-        <a className="ms-tile ms-project" href="https://github.com/martinscheidtweiler-cmd/mako-stables" target="_blank" rel="noopener noreferrer"><div className="ms-demo-preview" style={{margin:22,transform:"none",boxShadow:"none"}}><small>MAKO / STABLES</small><h3>Stable management</h3><div>Training · Schedule</div><div>Horses · Care</div></div><div className="ms-project-info"><small>{c.projectTypes[2]}</small><h3>MaKo Stables</h3><span>{c.view} ↗</span></div></a>
-      </div><div className="ms-actions"><Link href="/portfolio" className="ms-button secondary">{c.all} ↗</Link></div></div></section>
-      <section className="ms-section ms-shell" id="demo"><div className="ms-demo"><div><div className="ms-kicker">{c.demoTag}</div><h2>{c.demoTitle}</h2><p className="ms-intro">{c.demoText}</p><div className="ms-actions"><a className="ms-button" href="/ms-stable-demo.html" download="MS-Stable-Demo.html">{c.download} ↓</a><a className="ms-button secondary" href="/ms-stable-demo.html" target="_blank" rel="noopener noreferrer">{c.open} ↗</a></div><p className="ms-note">{c.demoNote}</p></div><div className="ms-demo-preview" aria-hidden="true"><small>MS / WEBDESIGN · DEMO</small><h3>Stable tasks</h3>{["Morning hay","Clean boxes","Training — Atlas","Evening feed"].map((x,i)=><div key={x}><i>{i===0?"✓":"□"}</i>{x}</div>)}</div></div></section>
-      <section className="ms-section ms-shell" id="packages"><div className="ms-kicker">{c.priceTag}</div><h2>{c.priceTitle}</h2><p className="ms-intro">{c.priceText}</p><div className="ms-price"><div><p>{c.from}</p><strong>{t.packagePrice}</strong> {c.month}<p>Hosting · SSL · Maintenance</p></div><div className="ms-actions"><Link className="ms-button secondary" href="/pakket">{c.plans} ↗</Link><a className="ms-button" href="#planning">{c.book} ↗</a></div></div></section>
+      <section className="ms-product" id="websites"><div className="ms-product-copy" data-motion><div className="ms-kicker">01 / {c.services[0][0]}</div><h2 style={{whiteSpace:"pre-line"}}>{headline.web}</h2><p>{c.services[0][1]} {c.services[4][1]}</p><div className="ms-actions"><a className="ms-button" href="#planning" onClick={()=>choose(c.website)}>{c.website}</a><Link href="/portfolio" className="ms-text-link">{c.all} →</Link></div></div><div className="ms-product-visual"><div className="ms-browser"><div className="ms-browser-bar"><i/><i/><i/><span>Hippique.immo — concept</span></div><img src="/portfolio/hippiquepic.png" alt="Hippique.immo website concept" loading="lazy"/></div></div></section>
+      <section className="ms-product reverse" id="apps"><div className="ms-product-copy" data-motion><div className="ms-kicker">02 / {c.services[1][0]}</div><h2>{headline.apps}</h2><p>{c.services[1][1]}</p><div className="ms-actions"><a className="ms-button" href="#planning" onClick={()=>choose(c.app)}>{c.app}</a><a href="#demo" className="ms-text-link">{c.nav[2]} →</a></div></div><div className="ms-product-visual">{dashboard}</div></section>
+      <section className="ms-section ms-shell" id="services"><div className="ms-section-head" data-motion><div className="ms-kicker">{c.serviceTag}</div><h2>{headline.details}</h2><p className="ms-intro">{c.serviceIntro}</p></div><div className="ms-capabilities">{c.services.slice(2).map(([title,desc],i)=><article className="ms-capability" key={title} data-motion><small>0{i+3}</small><h3>{title}</h3><p>{desc}</p><a href="#planning" onClick={()=>choose(title)}>{c.discover} →</a></article>)}</div></section>
+      <section className="ms-section ms-work" id="work"><div className="ms-shell"><div className="ms-section-head" data-motion><div className="ms-kicker">{c.workTag}</div><h2>{headline.work}</h2><p className="ms-intro">{c.workIntro}</p></div><div className="ms-work-grid">
+        <a className="ms-work-item" href="https://bomaco-website.vercel.app/" target="_blank" rel="noopener noreferrer"><div className="ms-work-image"><img src="/portfolio/bomacopic.png" alt="Bomaco Winter Jumping" loading="lazy"/></div><div className="ms-work-info"><small>{c.projectTypes[0]}</small><h3>Bomaco Winter Jumping</h3><span>{c.view} ↗</span></div></a>
+        <Link className="ms-work-item" href="/templates/alba-immo"><div className="ms-work-image"><img src="/portfolio/hippiquepic.png" alt="Hippique.immo concept" loading="lazy"/></div><div className="ms-work-info"><small>{c.projectTypes[1]}</small><h3>Hippique.immo</h3><span>{c.view} ↗</span></div></Link>
+      </div><div className="ms-actions"><Link href="/portfolio" className="ms-button secondary">{c.all}</Link></div></div></section>
+      <section className="ms-demo-feature" id="demo"><div data-motion><div className="ms-kicker">{c.demoTag}</div><h2>{headline.demo}</h2><p className="ms-intro">{c.demoText}</p><div className="ms-actions"><a className="ms-button" href="/ms-stable-demo.html" download="MS-Stable-Demo.html">{c.download} ↓</a><a className="ms-button secondary" href="/ms-stable-demo.html" target="_blank" rel="noopener noreferrer">{c.open}</a></div><p className="ms-note">{c.demoNote}</p></div>{dashboard}</section>
+      <section className="ms-section ms-price-band" id="packages"><div className="ms-shell" data-motion><div className="ms-kicker">{c.priceTag}</div><h2>{headline.price}<br/><span style={{color:"#86868b"}}>{headline.price2}</span></h2><p className="ms-intro">{c.priceText}</p><div className="ms-price-number"><small>{c.from} </small>{t.packagePrice}<small>{c.month}</small></div><div className="ms-actions"><Link href="/pakket" className="ms-button">{c.plans}</Link><a className="ms-button secondary" href="#planning">{c.book}</a></div></div></section>
       {/* ── BOOKING / PLANNER ── */}
       <section id="planning" className="bookingSection">
         <div className="bookingInner">
@@ -568,7 +586,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="ms-footer"><div className="ms-shell"><Link className="ms-brand" href="/">MS webdesign.</Link><span>© {new Date().getFullYear()} MS Webdesign</span><Link href="/login">{c.login}</Link><a href="#planning">{c.book}</a></div></footer>
+      <footer className="ms-footer"><div className="ms-shell"><Link className="ms-brand" href="/"><b>MS</b> webdesign.</Link><span>{headline.footer}</span><span>© {new Date().getFullYear()} MS Webdesign</span><Link href="/login">{c.login}</Link><a href="#planning">{c.book}</a></div></footer>
       {/* ── BOOKING MODAL ── */}
       {modalOpen && (
         <div className="bookingOverlay" onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}>
