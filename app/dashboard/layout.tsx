@@ -63,7 +63,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pageTitle = NAV.find(n => n.href === pathname)?.label ?? "Dashboard";
 
   return (
-    <div className="saas-root">
+    <div className="saas-root ms-member">
       <div className="sd-layout">
         <aside className={`sd-sidebar${sidebarOpen ? " open" : ""}`}>
           <div className="sd-sidebar-brand">
@@ -75,22 +75,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {NAV.map(item => (
               <Link key={item.href} href={item.href}
                 className={`sd-nav-link${pathname === item.href ? " active" : ""}`}
-                onClick={() => setSidebarOpen(false)}>
-                <span className="sd-nav-icon">{item.icon}</span>
+                aria-current={pathname===item.href?"page":undefined} onClick={() => setSidebarOpen(false)}>
+                
                 {item.label}
               </Link>
             ))}
           </nav>
           <div className="sd-sidebar-footer">
             <button onClick={logout}>
-              <span className="sd-nav-icon">🚪</span> Uitloggen
+              Uitloggen
             </button>
           </div>
         </aside>
         <div className="sd-main">
           <header className="sd-topbar">
             <div className="sd-topbar-left">
-              <button className="sd-hamburger" onClick={() => setSidebarOpen(!sidebarOpen)}>
+              <button className="sd-hamburger" aria-label="Menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(!sidebarOpen)}>
                 <span /><span /><span />
               </button>
               <span className="sd-topbar-title">{pageTitle}</span>

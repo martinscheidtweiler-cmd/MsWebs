@@ -51,40 +51,40 @@ export default function DashboardPage() {
   const thisMonth = new Date().toISOString().slice(0, 7);
   const monthLogs = logs.filter(l => l.date.startsWith(thisMonth) && !l.billable);
   const minutesUsed = monthLogs.reduce((s, l) => s + l.minutes, 0);
-  const usedPct   = Math.min(100, Math.round((minutesUsed / profile.minutes_included) * 100));
+  const usedPct   = profile.minutes_included > 0 ? Math.min(100, Math.round((minutesUsed / profile.minutes_included) * 100)) : 0;
   const s         = statusLabel[profile.website_status] ?? { label: profile.website_status, cls: "sd-badge-gray" };
   const openCount = requests.filter(r => r.status !== "done").length;
 
   return (
     <div>
       <div className="sd-page-header">
-        <div className="sd-page-title">Welkom terug, {profile.contact_person.split(" ")[0]} 👋</div>
+        <div className="sd-page-title">Welkom terug, {profile.contact_person.split(" ")[0]}</div>
         <div className="sd-page-sub">{profile.business_name} · Laatste update: {profile.last_update}</div>
       </div>
 
       <div className="sd-grid-4" style={{ marginBottom: 20 }}>
         <div className="sd-stat">
-          <div className="sd-stat-icon">🌐</div>
+          
           <div className="sd-stat-label">Website status</div>
           <div style={{ marginTop: 6 }}><span className={`sd-badge ${s.cls}`}>{s.label}</span></div>
           <div className="sd-stat-sub">{profile.website_url}</div>
         </div>
         <div className="sd-stat">
-          <div className="sd-stat-icon">💳</div>
+          
           <div className="sd-stat-label">Actief abonnement</div>
           <div className="sd-stat-value" style={{ fontSize: 20 }}>€{mrr.toFixed(2)}</div>
           <div className="sd-stat-sub">per maand · {profile.active_addons.length} add-ons actief</div>
         </div>
         <div className="sd-stat">
-          <div className="sd-stat-icon">⏱️</div>
+          
           <div className="sd-stat-label">Wijzigingstijd</div>
           <div className="sd-stat-value" style={{ fontSize: 20 }}>{minutesUsed} / {profile.minutes_included} min</div>
           <div className="sd-progress-bar"><div className="sd-progress-fill" style={{ width: `${usedPct}%` }} /></div>
-          <div className="sd-stat-sub">{profile.minutes_included - minutesUsed} min nog beschikbaar</div>
+          <div className="sd-stat-sub">{Math.max(0,profile.minutes_included - minutesUsed)} min nog beschikbaar</div>
         </div>
         <div className="sd-stat">
-          <div className="sd-stat-icon">📋</div>
-          <div className="sd-stat-label">Open aanvragen</div>
+          
+          <div className="sd-stat-label">Recente open aanvragen</div>
           <div className="sd-stat-value" style={{ fontSize: 20 }}>{openCount}</div>
           <div className="sd-stat-sub">Klant sinds {profile.since}</div>
         </div>
@@ -96,9 +96,9 @@ export default function DashboardPage() {
           {QUICK_ACTIONS.map(a => (
             <Link key={a.href} href={a.href} style={{ textDecoration: "none" }}>
               <div style={{ background: "var(--s-off)", border: "1px solid var(--s-border)", borderRadius: 10, padding: 16, cursor: "pointer", transition: "all 0.15s" }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--s-purple)"; (e.currentTarget as HTMLElement).style.background = "rgba(124,58,237,0.04)"; }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--s-purple)"; (e.currentTarget as HTMLElement).style.background = "#f0f0f0"; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "var(--s-border)"; (e.currentTarget as HTMLElement).style.background = "var(--s-off)"; }}>
-                <div style={{ fontSize: 22, marginBottom: 8 }}>{a.icon}</div>
+                
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--s-text)", marginBottom: 4 }}>{a.label}</div>
                 <div style={{ fontSize: 12, color: "var(--s-muted)" }}>{a.desc}</div>
               </div>

@@ -88,11 +88,11 @@ const jsonLd = {
         description:
           "Professionele website op maat voor paardenbedrijven, inclusief mobiele optimalisatie en SEO.",
       },
-      price: '29.99',
+      price: '99',
       priceCurrency: 'EUR',
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
-        price: '29.99',
+        price: '99',
         priceCurrency: 'EUR',
         billingDuration: 'P1M',
       },

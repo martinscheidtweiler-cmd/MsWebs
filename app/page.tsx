@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import "./globals.css";
 import "./ms-home.css";
+import { PLANS } from "./lib/public-pricing";
 
 
 type Lang = "nl" | "fr" | "en";
@@ -17,7 +18,7 @@ const translations = {
   nl: {
     heroLine1: "Een website die",
     heroAccentWord: "nieuwe klanten oplevert.",
-    heroText: "Professioneel, snel en goed vindbaar in Google. Wij bouwen een website die écht werkt voor jouw zaak — online binnen 2 werkdagen, vanaf €29,99/maand.",
+    heroText: "Professioneel, snel en goed vindbaar in Google. Wij bouwen een website die écht werkt voor jouw zaak — online binnen 2 werkdagen, vanaf €99/maand.",
     portfolioBtn: "Bekijk portfolio",
     planningBtn: "Afspraak inplannen",
     heroStat1Num: "2 dgn",
@@ -80,7 +81,7 @@ const translations = {
     pricingHeadingL2: "Alles wat je nodig hebt.",
     pricingSub: "Geen verborgen kosten, geen ingewikkelde keuzes. Eén heldere prijs voor een website die voor jou werkt — vul aan met de add-ons die jouw zaak nodig heeft.",
     packageName: "Website Essential",
-    packagePrice: "€29,99",
+    packagePrice: "€99",
     packageNote: "Geen setup kosten · Premium service voor iedereen",
     packageDesc: "Eén vast bedrag per maand. Jouw website altijd online, veilig en up-to-date — zonder dat je er zelf naar moet omkijken.",
     packageFeatures: [
@@ -112,7 +113,7 @@ const translations = {
   fr: {
     heroLine1: "Un site qui",
     heroAccentWord: "attire de nouveaux clients.",
-    heroText: "Professionnel, rapide et bien visible sur Google. Nous créons un site qui fonctionne vraiment pour votre activité — en ligne en 2 jours ouvrables, à partir de 29,99€/mois.",
+    heroText: "Professionnel, rapide et bien visible sur Google. Nous créons un site qui fonctionne vraiment pour votre activité — en ligne en 2 jours ouvrables, à partir de €99/mois.",
     portfolioBtn: "Voir le portfolio",
     planningBtn: "Prendre rendez-vous",
     heroStat1Num: "2 j",
@@ -175,7 +176,7 @@ const translations = {
     pricingHeadingL2: "Tout ce dont vous avez besoin.",
     pricingSub: "Pas de frais cachés, pas de choix compliqués. Un prix clair pour un site qui fonctionne pour vous — complétez avec les add-ons dont votre activité a besoin.",
     packageName: "Website Essential",
-    packagePrice: "29,99€",
+    packagePrice: "€99",
     packageNote: "Pas de frais de mise en service · Service premium pour tous",
     packageDesc: "Un montant fixe par mois. Votre site toujours en ligne, sécurisé et à jour — sans que vous ayez à vous en soucier.",
     packageFeatures: [
@@ -207,7 +208,7 @@ const translations = {
   en: {
     heroLine1: "A website that",
     heroAccentWord: "brings in new customers.",
-    heroText: "Professional, fast and easy to find on Google. We build a website that actually works for your business — live within 2 business days, starting at €29.99/month.",
+    heroText: "Professional, fast and easy to find on Google. We build a website that actually works for your business — live within 2 business days, starting at €99/month.",
     portfolioBtn: "View portfolio",
     planningBtn: "Book a call",
     heroStat1Num: "2 days",
@@ -270,7 +271,7 @@ const translations = {
     pricingHeadingL2: "Everything you need.",
     pricingSub: "No hidden costs, no complicated choices. One clear price for a website that works for you — add the extras your business needs.",
     packageName: "Website Essential",
-    packagePrice: "€29.99",
+    packagePrice: "€99",
     packageNote: "No setup fees · Premium service for everyone",
     packageDesc: "One fixed amount per month. Your website always online, secure and up to date — without you having to worry about it.",
     packageFeatures: [
@@ -336,9 +337,11 @@ export default function Home() {
   const [selectedPackage, setSelectedPackage] = useState("");
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(true);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [slotsReady,setSlotsReady]=useState(false);
+  const [bookingStep, setBookingStep] = useState(1);
+  const [service, setService] = useState("");
   const [sending, setSending] = useState(false);
-  const [success, setSuccess] = useState("");
+  
   const [error, setError] = useState("");
   const [bookingSuccess, setBookingSuccess] = useState<{ name: string; email: string; date: string; time: string } | null>(null);
   const [form, setForm] = useState({
@@ -355,8 +358,9 @@ export default function Home() {
         const res = await fetch("/api/booked-slots");
         if (!res.ok) throw new Error("slots unavailable");
         const json = await res.json();
-        if (json.slots) setBookedSlots(json.slots);
-      } catch { setError(t.generalError); return; }
+        if (!Array.isArray(json.slots)) throw new Error("invalid slots");
+        setBookedSlots(json.slots);setSlotsReady(true);
+      } catch { setError(t.generalError); setLoadingSlots(false); return; }
       setLoadingSlots(false);
     }
     loadBookedSlots();
@@ -364,7 +368,7 @@ export default function Home() {
 
   // Auto-select first available slot
   useEffect(() => {
-    if (loadingSlots) return;
+    if (loadingSlots || !slotsReady) return;
     for (const day of days) {
       for (const time of times) {
         const slotKey = `${day.value}_${time}`;
@@ -377,29 +381,18 @@ export default function Home() {
         }
       }
     }
-  }, [loadingSlots, bookedSlots, days]);
+  }, [loadingSlots, slotsReady, bookedSlots, days]);
 
   const selectedSlotKey = `${selectedDay}_${selectedTime}`;
   const selectedSlotBooked = bookedSlots.includes(selectedSlotKey);
-
-  const updateLink = (index: number, value: string) => {
-    setForm((prev) => {
-      const links = [...prev.inspiration_links];
-      links[index] = value;
-      return { ...prev, inspiration_links: links };
-    });
-  };
-
-  const addLink = () => {
-    setForm((prev) => ({ ...prev, inspiration_links: [...prev.inspiration_links, ""] }));
-  };
+  const bookingCopy = {nl:{title:"Plan een kennismaking.",intro:"30 minuten. Gratis en vrijblijvend.",kind:"Wat wil je laten maken?",other:"Anders / nog niet zeker",step1:"Project en tijdstip",step2:"Jouw gegevens",timezone:"Tijden in Belgische tijd (Europe/Brussels).",details:"Vertel kort over je project (optioneel)",back:"Terug",done:"Je aanvraag is geregistreerd.",pending:"We nemen contact op om de afspraak te bevestigen.",vat:"excl. btw"},en:{title:"Book an introduction.",intro:"30 minutes. Free, no obligation.",kind:"What would you like to build?",other:"Other / not sure yet",step1:"Project and time",step2:"Your details",timezone:"Times in Belgian time (Europe/Brussels).",details:"Tell us about your project (optional)",back:"Back",done:"Your request has been registered.",pending:"We will contact you to confirm the appointment.",vat:"excl. VAT"},fr:{title:"Planifiez un premier échange.",intro:"30 minutes. Gratuit et sans engagement.",kind:"Que souhaitez-vous créer ?",other:"Autre / à définir",step1:"Projet et horaire",step2:"Vos coordonnées",timezone:"Heures belges (Europe/Brussels).",details:"Décrivez votre projet (facultatif)",back:"Retour",done:"Votre demande est enregistrée.",pending:"Nous vous contacterons pour confirmer le rendez-vous.",vat:"hors TVA"}}[lang];
 
   const submitAppointment = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setSuccess("");
-    if (!form.name || !form.email) { setError(t.requiredError); return; }
-    if (!selectedDay || !selectedTime || selectedSlotBooked || isSlotTooSoon(selectedDay, selectedTime)) { setError(t.bookedError); return; }
+
+    if (!form.name.trim() || !form.email.trim() || !service) { setError(t.requiredError); return; }
+    if (!slotsReady || !selectedDay || !selectedTime || selectedSlotBooked || isSlotTooSoon(selectedDay, selectedTime)) { setError(t.bookedError); return; }
     setSending(true);
     try {
       const res = await fetch("/api/appointment", {
@@ -407,21 +400,21 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           appointment_date: selectedDay, appointment_time: selectedTime,
-          package: selectedPackage || null, name: form.name, email: form.email,
+          package: selectedPackage || null, name: form.name.trim(), email: form.email.trim(),
           phone: form.phone || null, company: form.company || null,
-          description: form.description || null, primary_color: form.primary_color,
-          secondary_color: form.secondary_color, accent_color: form.accent_color,
-          inspiration_links: form.inspiration_links.filter(Boolean),
-          discuss_in_call: form.discuss_in_call,
+          description: [service, form.description.trim()].filter(Boolean).join(" — ") || null,
+          discuss_in_call: true,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error === "slot_taken" ? t.bookedError : t.generalError);
+        if(data.error==="slot_taken"){setBookedSlots(prev=>[...prev,selectedSlotKey]);setSelectedTime("");setBookingStep(1);}
+        
         return;
       }
       setBookedSlots((prev) => [...prev, selectedSlotKey]);
-      setModalOpen(false);
+      setBookingStep(1);
       setBookingSuccess({ name: form.name, email: form.email, date: selectedDay, time: selectedTime });
     } catch {
       setError(t.generalError);
@@ -430,9 +423,11 @@ export default function Home() {
     }
   };
 
+  useEffect(()=>{const key=new URLSearchParams(window.location.search).get("plan");const p=PLANS.find(x=>x.key===key);if(p){setSelectedPackage(p.name);setService(p.name);}},[]);
   const choose = (service: string) => {
     setSelectedPackage("");
-    setForm(prev => ({ ...prev, description: service }));
+    setService(service);
+    setBookingStep(1);
   };
   useEffect(() => {
     if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -461,7 +456,7 @@ export default function Home() {
       <section className="ms-hero">
         <div className="ms-hero-copy ms-enter"><h1>{lang==="nl"?"Digitaal.":lang==="en"?"Digital.":"Digital."}<span>{lang==="nl"?"Voor paardenbedrijven.":lang==="en"?"For the horse world.":"Pour le monde équestre."}</span></h1><p>{lang==="nl"?"Websites, apps en software op maat.":lang==="en"?"Bespoke websites, apps and software.":"Sites web, applications et logiciels sur mesure."}</p><div className="ms-actions"><a className="ms-button" href="#websites">{c.website}</a><a className="ms-button secondary" href="#apps">{c.app}</a></div><p className="ms-note">{lang==="nl"?"Geen opstartkosten. Eén maandabonnement.":lang==="en"?"No setup fees. One monthly subscription.":"Sans frais de démarrage. Un abonnement mensuel."}</p></div>
         <div className="ms-scene" aria-hidden="true" onPointerMove={e=>{if(e.pointerType!=="mouse")return;const rect=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--rx",((.5-(e.clientY-rect.top)/rect.height)*7)+"deg");e.currentTarget.style.setProperty("--ry",(((e.clientX-rect.left)/rect.width-.5)*9)+"deg")}} onPointerLeave={e=>{e.currentTarget.style.setProperty("--rx","0deg");e.currentTarget.style.setProperty("--ry","0deg")}}>
-          <div className="ms-stage"><div className="ms-stage-shadow"/><div className="ms-laptop"><div className="ms-laptop-screen"><img src="/portfolio/hippiquepic.png" alt="" fetchPriority="high"/></div><div className="ms-laptop-base"/></div><div className="ms-phone"><small>MS / STABLE</small><b>Today.</b><div className="ms-phone-progress"/><small>DAILY PLAN</small>{["Atlas · Flatwork","Nova · Jumping","Morning hay","Stable tasks"].map(x=><div className="ms-phone-row" key={x}><i/>{x}</div>)}</div></div>
+          <div className="ms-stage"><div className="ms-stage-shadow"/><div className="ms-laptop"><div className="ms-laptop-screen"><div className="ms-screen-concept"><div><b>MS / STUDIO</b><span>WEBSITES & APPS</span></div><strong>Designed<br/>to perform.</strong><p>Digital experiences for the horse world.</p><div className="ms-screen-lines"><i/><i/><i/></div></div></div><div className="ms-laptop-base"/></div><div className="ms-phone"><small>MS / STABLE</small><b>Today.</b><div className="ms-phone-progress"/><small>DAILY PLAN</small>{["Atlas · Flatwork","Nova · Jumping","Morning hay","Stable tasks"].map(x=><div className="ms-phone-row" key={x}><i/>{x}</div>)}</div></div>
         </div>
       </section>
       
@@ -472,228 +467,17 @@ export default function Home() {
         <a className="ms-work-item" href="https://bomaco-website.vercel.app/" target="_blank" rel="noopener noreferrer"><div className="ms-work-image"><img src="/portfolio/bomacopic.png" alt="Bomaco Winter Jumping" loading="lazy"/></div><div className="ms-work-info"><small>{c.projectTypes[0]}</small><h3>Bomaco Winter Jumping</h3><span>{c.view} ↗</span></div></a>
         <Link className="ms-work-item" href="/templates/alba-immo"><div className="ms-work-image"><img src="/portfolio/hippiquepic.png" alt="Hippique.immo concept" loading="lazy"/></div><div className="ms-work-info"><small>{c.projectTypes[1]}</small><h3>Hippique.immo</h3><span>{c.view} ↗</span></div></Link>
       </div><div className="ms-actions"><Link href="/portfolio" className="ms-button secondary">{c.all}</Link></div></div></section>
-      <section className="ms-demo-feature" id="demo"><div data-motion><h2>{headline.demo}</h2><p className="ms-intro">{lang==="nl"?"Een gratis, interactieve stalapp.":lang==="en"?"A free, interactive stable app.":"Une application d’écurie interactive et gratuite."}</p><div className="ms-actions"><a className="ms-button" href="/ms-stable-demo.html" download="MS-Stable-Demo.html">{c.download} ↓</a><a className="ms-button secondary" href="/ms-stable-demo.html" target="_blank" rel="noopener noreferrer">{c.open}</a></div><p className="ms-note">{c.demoNote}</p></div>{dashboard}</section>
-      <section className="ms-section ms-price-band" id="packages"><div className="ms-shell" data-motion><h2>{headline.price}<br/><span style={{color:"#777"}}>{headline.price2}</span></h2><p className="ms-intro">{lang==="nl"?"Ontwerp, hosting en onderhoud. Eén maandbedrag.":lang==="en"?"Design, hosting and maintenance. One monthly price.":"Design, hébergement et maintenance. Un tarif mensuel."}</p><div className="ms-price-number"><small>{c.from} </small>{t.packagePrice}<small>{c.month}</small></div><div className="ms-actions"><Link href="/pakket" className="ms-button">{c.plans}</Link><a className="ms-button secondary" href="#planning">{c.book}</a></div></div></section>
-      {/* ── BOOKING / PLANNER ── */}
-      <section id="planning" className="bookingSection ms-contact">
-        <div className="bookingInner">
-          <div className="bookingLeft reveal-left">
-            <div className="sectionEye">{t.plannerLabel}</div>
-            <h2>{t.plannerTitle}</h2>
-            <p>{t.plannerText}</p>
-            <div className="bookingFeatures">
-              <div className="bookingFeature">
-                <div className="bookingFeatureDot">✓</div>
-                {t.bookingFeature1}
-              </div>
-              <div className="bookingFeature">
-                <div className="bookingFeatureDot">✓</div>
-                {t.bookingFeature2}
-              </div>
-              <div className="bookingFeature">
-                <div className="bookingFeatureDot">✓</div>
-                {t.bookingFeature3}
-              </div>
-            </div>
-          </div>
-
-          <div className="bookingRight reveal-right">
-            {bookingSuccess ? (
-              <div className="bookingSuccess">
-                <div className="successIcon">
-                  <svg viewBox="0 0 52 52" className="successCheckSvg">
-                    <circle className="successCircle" cx="26" cy="26" r="25" fill="none" />
-                    <path className="successCheck" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
-                  </svg>
-                </div>
-                <h3>{t.successTitle}</h3>
-                <div className="successSlot">
-                  📅 <strong>{bookingSuccess.date}</strong>
-                  <span style={{ opacity: 0.4 }}>·</span>
-                  <strong>{bookingSuccess.time}</strong>
-                </div>
-                <p>
-                  {t.successConfirm}<br />
-                  <strong>{bookingSuccess.email}</strong>
-                </p>
-                <button
-                  type="button"
-                  className="successReset"
-                  onClick={() => {
-                    setBookingSuccess(null);
-                    setSelectedDay("");
-                    setSelectedTime("");
-                    setSelectedPackage("");
-                  }}
-                >
-                  {t.newBooking}
-                </button>
-              </div>
-            ) : (
-              <div className="plannerBox">
-                {loadingSlots && error && <p role="alert">{error}</p>}
-                <h3>{t.chooseDate}</h3>
-                <div className="dayGrid">
-                  {days.map((day) => (
-                    <button
-                      type="button"
-                      key={day.value}
-                      onClick={() => setSelectedDay(day.value)}
-                      className={selectedDay === day.value ? "selected" : ""}
-                    >
-                      {day.label}
-                    </button>
-                  ))}
-                </div>
-
-                <h3>{t.chooseTime}</h3>
-                <div className="timeGrid">
-                  {times.map((time) => {
-                    const slotKey = `${selectedDay}_${time}`;
-                    const booked = bookedSlots.includes(slotKey);
-                    const tooSoon = selectedDay && isSlotTooSoon(selectedDay, time);
-                    const disabled = booked || tooSoon;
-                    return (
-                      <button
-                        type="button"
-                        key={time}
-                        disabled={!!disabled}
-                        onClick={() => setSelectedTime(time)}
-                        className={`${selectedTime === time ? "selected" : ""} ${disabled ? "disabled" : ""}`}
-                      >
-                        {disabled ? t.occupied : time}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="selectedSlot">
-                  <span>{t.selectedMoment}</span>
-                  <strong>{selectedDay} {t.at} {selectedTime}</strong>
-                </div>
-
-                <button
-                  type="button"
-                  className="confirmBtn"
-                  disabled={loadingSlots || selectedSlotBooked || !selectedDay || !selectedTime || isSlotTooSoon(selectedDay, selectedTime)}
-                  onClick={() => setModalOpen(true)}
-                >
-                  {t.continue}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
+      <section className="ms-demo-feature" id="demo"><div data-motion><h2>{headline.demo}</h2><p className="ms-intro">{lang==="nl"?"Een gratis, interactieve stalapp.":lang==="en"?"A free, interactive stable app.":"Une application d’écurie interactive et gratuite."}</p><div className="ms-actions"><a className="ms-button" href="/ms-stable-demo.html" download="MS-Stable-Demo.html">{c.download} ↓</a><a className="ms-button secondary" href="/ms-stable-demo.html" target="_blank" rel="noopener noreferrer">{c.open}</a></div><p className="ms-note">{c.demoNote}</p></div></section>
+      <section className="ms-section ms-price-band" id="packages"><div className="ms-shell" data-motion><h2>{headline.price}<br/><span style={{color:"#777"}}>{headline.price2}</span></h2><p className="ms-intro">{lang==="nl"?"Ontwerp, hosting en onderhoud. Eén maandbedrag.":lang==="en"?"Design, hosting and maintenance. One monthly price.":"Design, hébergement et maintenance. Un tarif mensuel."}</p><div className="ms-price-number"><small>{c.from} </small>€{PLANS[0].price}<small>{c.month} · {bookingCopy.vat}</small></div><div className="ms-actions"><Link href="/pakket" className="ms-button">{c.plans}</Link><a className="ms-button secondary" href="#planning">{c.book}</a></div></div></section>
+      <section id="planning" className="ms-booking"><div className="ms-shell ms-booking-inner"><div><h2>{bookingCopy.title}</h2><p>{bookingCopy.intro}</p></div>
+      <div className="ms-booking-panel">{bookingSuccess?<div className="ms-booking-done" role="status"><h3>{bookingCopy.done}</h3><p>{bookingSuccess.date} · {bookingSuccess.time}</p><p>{bookingCopy.pending}</p><button className="ms-button secondary" type="button" onClick={()=>{setBookingSuccess(null);setSelectedTime("");setBookingStep(1)}}>{t.newBooking}</button></div>:<>
+      <div className="ms-booking-steps"><span aria-current={bookingStep===1?"step":undefined}>01 {bookingCopy.step1}</span><span aria-current={bookingStep===2?"step":undefined}>02 {bookingCopy.step2}</span></div>
+      {bookingStep===1?<><label className="ms-field-label">{bookingCopy.kind}<select value={service} onChange={e=>{setService(e.target.value);setSelectedPackage(PLANS.find(p=>p.name===e.target.value)?.name||"")}}><option value="">—</option>{[...c.services.map(x=>x[0]),...PLANS.map(p=>p.name),...(service&&!c.services.some(x=>x[0]===service)&&!PLANS.some(p=>p.name===service)&&service!==bookingCopy.other?[service]:[]),bookingCopy.other].map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+      <label className="ms-field-label">{t.chooseDate}<select value={selectedDay} disabled={!slotsReady} onChange={e=>{setSelectedDay(e.target.value);setSelectedTime("");setError("")}}><option value="">—</option>{days.filter(d=>times.some(time=>!isSlotTooSoon(d.value,time)&&!bookedSlots.includes(d.value+"_"+time))).map(d=><option value={d.value} key={d.value}>{d.label}</option>)}</select></label>
+      <div className="ms-field-label">{t.chooseTime}</div><div className="ms-slot-grid">{times.filter(time=>selectedDay&&!isSlotTooSoon(selectedDay,time)&&!bookedSlots.includes(selectedDay+"_"+time)).map(time=><button type="button" key={time} aria-pressed={selectedTime===time} onClick={()=>setSelectedTime(time)} disabled={!slotsReady}>{time}</button>)}</div><p className="ms-note">{bookingCopy.timezone}</p>
+      {loadingSlots&&<p role="status">…</p>}{error&&<p className="ms-form-error" role="alert">{error}</p>}
+      <button type="button" className="ms-button" disabled={!slotsReady||!service||!selectedDay||!selectedTime||selectedSlotBooked||isSlotTooSoon(selectedDay,selectedTime)} onClick={()=>{setError("");setBookingStep(2)}}>{t.continue} →</button></>:<form onSubmit={submitAppointment}><p className="ms-booking-summary">{service} · {selectedDay} · {selectedTime}</p><label className="ms-field-label">{t.name}<input required autoComplete="name" maxLength={120} value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label className="ms-field-label">{t.email}<input required type="email" autoComplete="email" maxLength={254} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label><label className="ms-field-label">{t.company}<input autoComplete="organization" maxLength={150} value={form.company} onChange={e=>setForm({...form,company:e.target.value})}/></label><label className="ms-field-label">{bookingCopy.details}<textarea rows={3} maxLength={1000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>{error&&<p className="ms-form-error" role="alert">{error}</p>}<div className="ms-booking-buttons"><button type="button" className="ms-button secondary" onClick={()=>setBookingStep(1)} disabled={sending}>{bookingCopy.back}</button><button type="submit" className="ms-button" disabled={sending}>{sending?t.sending:t.submit}</button></div></form>}</>}</div></div></section>
       <footer className="ms-footer"><div className="ms-shell"><Link className="ms-brand" href="/"><b>MS</b> webdesign.</Link><span>{headline.footer}</span><span>© {new Date().getFullYear()} MS Webdesign</span><Link href="/login">{c.login}</Link><a href="#planning">{c.book}</a></div></footer>
-      {/* ── BOOKING MODAL ── */}
-      {modalOpen && (
-        <div className="bookingOverlay" onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}>
-          <div className="bookingModal">
-            <button className="modalClose" type="button" onClick={() => setModalOpen(false)}>×</button>
-
-            <div className="modalHead">
-              <span className="sectionEyeModal">{t.modalTitle}</span>
-              <h2>{selectedDay} {t.at} {selectedTime}</h2>
-              <p>{t.modalText}</p>
-            </div>
-
-            <form onSubmit={submitAppointment}>
-              <div className="formGrid">
-                <input placeholder={t.name} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-                <input placeholder={t.email} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-                <input placeholder={t.phone} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-                <input placeholder={t.company} value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} />
-              </div>
-
-              <div className="packageSelectBox">
-                <b>{t.choosePackage}</b>
-                <div className="modalPackageGrid">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPackage(t.packageName)}
-                    className={`modalPack${selectedPackage === t.packageName ? " selected" : ""}`}
-                  >
-                    <small>{t.packageNote}</small>
-                    <h3>{t.packageName}</h3>
-                    <div className="modalPriceWrap">
-                      <strong>{t.packagePrice}<em>{t.perMonth}</em></strong>
-                    </div>
-                    <p>{t.packageDesc}</p>
-                    <ul>
-                      {t.packageFeatures.slice(0, 3).map((f) => <li key={f}>{f}</li>)}
-                    </ul>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPackage("")}
-                    className={`modalPack unsure${selectedPackage === "" ? " selected" : ""}`}
-                  >
-                    <small>{t.choosePackage}</small>
-                    <h3>{t.noPackage}</h3>
-                    <p>—</p>
-                  </button>
-                </div>
-              </div>
-
-              <div className="colorPickerGrid">
-                <label>
-                  {t.primaryColor}
-                  <input type="color" value={form.primary_color} onChange={(e) => setForm({ ...form, primary_color: e.target.value })} />
-                  <span>{form.primary_color}</span>
-                </label>
-                <label>
-                  {t.secondaryColor}
-                  <input type="color" value={form.secondary_color} onChange={(e) => setForm({ ...form, secondary_color: e.target.value })} />
-                  <span>{form.secondary_color}</span>
-                </label>
-                <label>
-                  {t.accentColor}
-                  <input type="color" value={form.accent_color} onChange={(e) => setForm({ ...form, accent_color: e.target.value })} />
-                  <span>{form.accent_color}</span>
-                </label>
-              </div>
-
-              <textarea
-                placeholder={t.description}
-                value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
-              />
-
-              <div className="linksBox">
-                <b>{t.inspiration}</b>
-                {form.inspiration_links.map((link, index) => (
-                  <input
-                    key={index}
-                    type="url"
-                    placeholder={`${t.websiteLinkLabel} ${index + 1}`}
-                    value={link}
-                    onChange={(e) => updateLink(index, e.target.value)}
-                  />
-                ))}
-                <button type="button" onClick={addLink}>{t.addLink}</button>
-              </div>
-
-              <label className="checkLine">
-                <input
-                  type="checkbox"
-                  checked={form.discuss_in_call}
-                  onChange={(e) => setForm({ ...form, discuss_in_call: e.target.checked })}
-                />
-                {t.discussCall}
-              </label>
-
-              {error && <p className="formError">{error}</p>}
-              {success && <p className="formSuccess">{success}</p>}
-
-              <button className="confirmBtn" disabled={sending}>
-                {sending ? t.sending : t.submit}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

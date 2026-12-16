@@ -23,6 +23,6 @@ export async function GET() {
 
     return NextResponse.json({ slots });
   } catch {
-    return NextResponse.json({ slots: [] });
+    return NextResponse.json({ error: "availability_unavailable" }, { status: 503 });
   }
 }

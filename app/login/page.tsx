@@ -16,7 +16,8 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    const { data, error: authError } = await supabase.auth.signInWithPassword({ email, password });
+    try {
+    const { data, error: authError } = await supabase.auth.signInWithPassword({ email:email.trim(), password });
 
     if (authError || !data.session) {
       setError("Ongeldig e-mailadres of wachtwoord. Probeer opnieuw.");
@@ -37,18 +38,19 @@ export default function LoginPage() {
     }
 
     router.push("/dashboard");
+    } catch { setError("Inloggen is tijdelijk niet beschikbaar."); setLoading(false); }
   }
 
   return (
-    <div className="saas-root">
+    <div className="saas-root ms-member">
       <div className="sl-page">
         <div className="sl-left">
           <div className="sl-brand">
             <div className="sl-brand-logo">MS <span>Webdesign</span></div>
           </div>
           <div className="sl-left-content">
-            <h2>Welkom terug bij je klantenportaal</h2>
-            <p>Beheer je website, volg wijzigingen op, bekijk facturen en beheer je add-ons — alles op één plek.</p>
+            <h2>Jouw digitale werkruimte.</h2>
+            <p>Projecten, aanvragen en facturen. Alles op één plek.</p>
             <div className="sl-features">
               {["Website status opvolgen", "Wijzigingen aanvragen", "Facturen downloaden", "Add-ons beheren"].map(f => (
                 <div className="sl-feature" key={f}>
@@ -63,13 +65,13 @@ export default function LoginPage() {
         <div className="sl-right">
           <div className="sl-form-wrap">
             <div className="sl-form-title">Inloggen</div>
-            <p className="sl-form-sub">Log in op je klantenportaal om je website te beheren.</p>
-            {error && <div className="sl-error">{error}</div>}
+            <p className="sl-form-sub">Log in om je projecten te beheren.</p>
+            {error && <div role="alert" className="sl-error">{error}</div>}
             <form onSubmit={handleLogin}>
               <div className="sl-field">
-                <label>E-mailadres</label>
+                <label htmlFor="ms-email">E-mailadres</label>
                 <input
-                  type="email"
+                  id="ms-email" type="email"
                   placeholder="jouw@email.be"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
@@ -79,10 +81,10 @@ export default function LoginPage() {
               </div>
               <div className="sl-field">
                 <div className="sl-field-row">
-                  <label>Wachtwoord</label>
+                  <label htmlFor="ms-password">Wachtwoord</label>
                 </div>
                 <input
-                  type="password"
+                  id="ms-password" type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
@@ -94,9 +96,7 @@ export default function LoginPage() {
                 {loading ? "Even wachten..." : "Inloggen →"}
               </button>
             </form>
-            <p style={{ fontSize: 12, color: "var(--s-muted)", marginTop: 20, lineHeight: 1.5 }}>
-              Demo: demo@mswebs.be / demo123
-            </p>
+            
             <a href="/" className="sl-back">← Terug naar website</a>
           </div>
         </div>

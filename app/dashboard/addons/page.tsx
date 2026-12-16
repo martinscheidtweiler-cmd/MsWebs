@@ -9,6 +9,7 @@ export default function AddonsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving]   = useState(false);
   const [saved, setSaved]     = useState(false);
+  const [error,setError]=useState("");
 
   useEffect(() => {
     async function load() {
@@ -28,15 +29,18 @@ export default function AddonsPage() {
   async function saveChanges() {
     if (!profile) return;
     setSaving(true);
-    await supabase.from("profiles").update({ active_addons: active }).eq("id", profile.id);
-    setSaved(true); setTimeout(() => setSaved(false), 3000);
-    setSaving(false);
+    setError("");setSaved(false);
+    try {
+      const {error: requestError}=await supabase.from("requests").insert({client_id:profile.id,title:"Abonnement aanpassen",description:"Gewenste modules: "+(active.length?active.join(", "):"geen"),type:"Andere",priority:"Normaal",status:"new"});
+      if(requestError) throw requestError;
+      setSaved(true);
+    } catch {setError("Aanvraag niet opgeslagen. Probeer opnieuw.");} finally {setSaving(false);}
   }
 
   if (loading) return <div className="sd-loading">Laden…</div>;
   if (!profile) return <div className="sd-loading">Geen profiel gevonden.</div>;
 
-  const total = 29.99 + ADDONS.filter(a => active.includes(a.key)).reduce((s, a) => s + a.price, 0);
+  const total = Number(profile.subscription_price) + ADDONS.filter(a => (profile.active_addons||[]).includes(a.key)).reduce((s, a) => s + a.price, 0);
 
   return (
     <div>
@@ -45,10 +49,11 @@ export default function AddonsPage() {
         <div className="sd-page-sub">Voeg modules toe aan je abonnement of beheer bestaande add-ons.</div>
       </div>
       <div className="sd-alert sd-alert-info" style={{ marginBottom: 20 }}>
-        💡 Wijzigingen worden van kracht vanaf de volgende factuurdatum. Neem contact op voor onmiddellijke activatie.
+        💡 Vraag een wijziging aan. We bevestigen eerst de prijs en activatiedatum. Je huidige abonnement blijft ongewijzigd.
       </div>
-      {saved && <div className="sd-alert sd-alert-success" style={{ marginBottom: 20 }}>✓ Wijzigingen opgeslagen!</div>}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+      {error && <div role="alert" className="sd-alert sd-alert-error">{error}</div>}
+      {saved && <div className="sd-alert sd-alert-success" style={{ marginBottom: 20 }}>✓ Aanvraag ingediend!</div>}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 290px),1fr))", gap: 20, marginBottom: 20 }}>
         {ADDONS.map(a => {
           const isActive = active.includes(a.key);
           return (
@@ -57,7 +62,7 @@ export default function AddonsPage() {
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 4 }}>{a.name}</div>
                   <div style={{ fontSize: 20, fontWeight: 800, background: "var(--s-grad)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-                    +€{a.price.toFixed(2)}<span style={{ fontSize: 13, fontWeight: 500, WebkitTextFillColor: "var(--s-muted)" }}>/maand</span>
+                    <span style={{fontSize:14,WebkitTextFillColor:"var(--s-muted)"}}>{(profile.active_addons||[]).includes(a.key)?"Actief":"Prijs op aanvraag"}</span>
                   </div>
                 </div>
                 <label className="sd-toggle">
@@ -77,23 +82,23 @@ export default function AddonsPage() {
           );
         })}
       </div>
-      <div className="sd-card" style={{ background: "linear-gradient(135deg,rgba(124,58,237,.05) 0%,rgba(236,72,153,.05) 100%)" }}>
+      <div className="sd-card" style={{ background: "#fafafa" }}>
         <div className="sd-card-title">Overzicht</div>
         <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid var(--s-border)", fontSize: 14 }}>
-          <span>Website Essential</span><span style={{ fontWeight: 600 }}>€29,99</span>
+          <span>{profile.subscription}</span><span style={{ fontWeight: 600 }}>€{Number(profile.subscription_price).toFixed(2)}</span>
         </div>
-        {ADDONS.filter(a => active.includes(a.key)).map(a => (
+        {ADDONS.filter(a => (profile.active_addons||[]).includes(a.key)).map(a => (
           <div key={a.key} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: "1px solid var(--s-border)", fontSize: 14 }}>
             <span>{a.name}</span><span style={{ fontWeight: 600 }}>+€{a.price.toFixed(2)}</span>
           </div>
         ))}
         <div style={{ display: "flex", justifyContent: "space-between", padding: "14px 0 0", fontWeight: 800, fontSize: 18 }}>
-          <span>Totaal per maand</span>
+          <span>Huidig totaal per maand</span>
           <span style={{ background: "var(--s-grad)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>€{total.toFixed(2)}</span>
         </div>
         <button className="sd-btn sd-btn-primary" onClick={saveChanges} disabled={saving}
           style={{ marginTop: 20, width: "100%", justifyContent: "center" }}>
-          {saving ? "Opslaan…" : "Wijzigingen opslaan"}
+          {saving ? "Opslaan…" : "Wijziging aanvragen"}
         </button>
       </div>
     </div>

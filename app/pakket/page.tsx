@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import "../ms-home.css";
-import { ADDONS, PACKAGE_FEATURES_DETAILED, type Lang } from "../lib/addons-data";
+import { PLANS } from "../lib/public-pricing";
+import { ADDONS, type Lang } from "../lib/addons-data";
 
 /* ============================================================
    VERTALINGEN
@@ -77,7 +78,7 @@ const translations: Record<Lang, {
     domainCta: "Plan je gratis gesprek →",
     packageEye: "Het pakket",
     packageTitle: "Website Essential",
-    packagePrice: "€29,99",
+    packagePrice: "€99",
     packagePer: "/maand",
     packageNote: "Geen setup kosten · Premium service voor iedereen",
     packageIntro: "Website Essential is ons basispakket — en die basis is alles behalve magertjes. Voor één vast bedrag per maand krijg je een volledig op maat ontworpen website, inclusief hosting, onderhoud en support. Geen verborgen kosten, geen verrassingen achteraf: gewoon een professionele website die werkt voor jouw zaak.",
@@ -120,7 +121,7 @@ const translations: Record<Lang, {
     domainCta: "Planifier mon appel gratuit →",
     packageEye: "La formule",
     packageTitle: "Website Essential",
-    packagePrice: "29,99€",
+    packagePrice: "€99",
     packagePer: "/mois",
     packageNote: "Pas de frais de mise en service · Service premium pour tous",
     packageIntro: "Website Essential est notre formule de base — et cette base n'a rien de minimaliste. Pour un montant fixe par mois, vous obtenez un site entièrement sur mesure, hébergement, maintenance et support inclus. Pas de frais cachés, pas de surprises par la suite : juste un site professionnel qui fonctionne pour votre activité.",
@@ -163,7 +164,7 @@ const translations: Record<Lang, {
     domainCta: "Book my free call →",
     packageEye: "The package",
     packageTitle: "Website Essential",
-    packagePrice: "€29.99",
+    packagePrice: "€99",
     packagePer: "/month",
     packageNote: "No setup fees · Premium service for everyone",
     packageIntro: "Website Essential is our base package — and that base is anything but basic. For one fixed amount per month, you get a fully custom-designed website, including hosting, maintenance and support. No hidden costs, no surprises afterwards: just a professional website that works for your business.",
@@ -191,7 +192,7 @@ export default function PakketPage() {
   const [lang, setLang] = useState<Lang>("nl");
   const t = translations[lang];
   const addons = ADDONS[lang];
-  const features = PACKAGE_FEATURES_DETAILED[lang];
+
 
   // Domeincheck
   const [domainQuery, setDomainQuery] = useState("");
@@ -229,10 +230,9 @@ export default function PakketPage() {
   const c = lang==="nl"?{title:"Jouw digitale partner.",subtitle:"Zonder opstartkosten.",intro:"Een website voor jouw paardenbedrijf, met hosting, onderhoud en ondersteuning in één maandelijks abonnement.",custom:"Apps, webshops & veilingen.",customText:"Een op maat berekend abonnement voor grotere projecten. We spreken de functionaliteiten, ontwikkeltijd en looptijd vooraf af.",customPrice:"Prijs op aanvraag",foot:"Digital design & technology voor de paardenwereld."}:lang==="en"?{title:"Your digital partner.",subtitle:"No setup fees.",intro:"A website for your equestrian business, with hosting, maintenance and support in one monthly subscription.",custom:"Apps, commerce & auctions.",customText:"A tailored subscription for larger projects. Features, development scope and contract length are agreed in advance.",customPrice:"Custom pricing",foot:"Digital design & technology for the horse industry."}:{title:"Votre partenaire digital.",subtitle:"Sans frais de démarrage.",intro:"Un site pour votre entreprise équestre, avec hébergement, maintenance et assistance dans un abonnement mensuel.",custom:"Applications, boutiques et enchères.",customText:"Un abonnement sur mesure pour les grands projets. Le périmètre et la durée sont convenus à l’avance.",customPrice:"Tarif sur mesure",foot:"Design digital et technologie pour le monde équestre."};
   return <main className="ms-next" lang={lang}>
   <header className="ms-nav"><div className="ms-shell ms-nav-inner"><Link href="/" className="ms-brand"><b>MS</b> webdesign.</Link><nav className="ms-nav-links" aria-label="Main navigation">{nav.map((label,i)=><Link key={label} href={["/#websites","/#apps","/portfolio","/pakket","/#demo"][i]} aria-current={i===3?"page":undefined}>{label}</Link>)}</nav><div className="ms-nav-right"><Link href="/login">{t.navClientArea}</Link><select value={lang} onChange={e=>setLang(e.target.value as Lang)} aria-label="Language"><option value="nl">NL</option><option value="en">EN</option><option value="fr">FR</option></select><Link className="ms-button small" href="/#planning">{t.navCta}</Link></div></div></header>
-  <section className="ms-subhead"><div className="ms-shell ms-enter"><h1>{c.title}<br/><span style={{color:"#86868b"}}>{c.subtitle}</span></h1><p className="ms-intro">{c.intro}</p><div className="ms-price-number">{t.packagePrice}<small>{t.packagePer}</small></div><div className="ms-actions"><Link href="/#planning" className="ms-button">{t.packageCta}</Link></div></div></section>
-  <section className="ms-section ms-shell"><div className="ms-section-head"><h2>{t.featuresTitle}</h2></div><div className="ms-feature-list">{features.map((f,i)=><article key={i}><h3>{f.title}</h3><p>{f.text}</p></article>)}</div></section>
-  <section className="ms-subhead"><div className="ms-shell"><h1>{c.custom}</h1><p className="ms-intro">{c.customText}</p><div className="ms-price-number" style={{fontSize:"clamp(28px,4vw,48px)"}}>{c.customPrice}</div><div className="ms-actions"><Link className="ms-button" href="/#planning">{t.navCta}</Link></div></div></section>
-  <section className="ms-section ms-shell"><div className="ms-section-head"><h2>{t.addonsTitle}</h2><p className="ms-intro">{t.addonsSub}</p></div><div className="ms-addon-list">{addons.map(addon=><details key={addon.title}><summary>{addon.title}<span>{addon.price}{t.addonPerMonth}</span></summary><p>{addon.longDesc}</p><ul>{addon.features.map(f=><li key={f}>{f}</li>)}</ul></details>)}</div></section>
+  <section className="ms-subhead ms-pricing-head"><div className="ms-shell ms-enter"><h1>{c.subtitle}</h1><p className="ms-intro">{c.intro}</p></div></section>
+  <section className="ms-shell ms-plans"><div className="ms-plan-grid">{PLANS.map((p,i)=><article className="ms-plan" key={p.key}><h2>{p.name}</h2><div className="ms-plan-price">{i===3&&<small>{lang==="nl"?"Vanaf ":lang==="en"?"From ":"À partir de "}</small>}€{p.price}<small>{t.packagePer}</small></div><ul>{p[lang].map(feature=><li key={feature}>{feature}</li>)}</ul><Link className="ms-button" href={"/?plan="+p.key+"#planning"}>{t.navCta}</Link></article>)}</div><p className="ms-plan-note">{lang==="nl"?"Prijzen excl. btw. Standaardwebsites: minimaal 12 maanden. Grotere projecten: looptijd en omvang vooraf afgesproken. Externe licenties en transactiekosten niet inbegrepen.":lang==="en"?"Prices exclude VAT. Standard websites: minimum 12 months. Larger projects: scope and term agreed in advance. External licences and transaction fees excluded.":"Prix hors TVA. Sites standard : 12 mois minimum. Grands projets : périmètre et durée convenus à l’avance. Licences externes et frais de transaction exclus."}</p></section>
+  <section className="ms-section ms-shell ms-module-section"><div className="ms-section-head"><h2>{lang==="nl"?"Uitbreiden wanneer je wilt.":lang==="en"?"Extend whenever you need.":"Évoluez à votre rythme."}</h2><p className="ms-intro">{lang==="nl"?"Extra functies op aanvraag, tegen een vooraf afgesproken maandbedrag.":lang==="en"?"Extra features on request, at an agreed monthly price.":"Fonctions supplémentaires sur demande, à un tarif mensuel convenu."}</p></div><div className="ms-module-links">{addons.map(addon=><Link key={addon.title} href="/#planning">{addon.title} <span>↗</span></Link>)}</div></section>
   <section className="ms-section ms-work"><div className="ms-shell ms-domain"><h2>{t.domainTitle}</h2><p className="ms-intro">{t.domainText}</p><form onSubmit={e=>{e.preventDefault();checkDomain()}}><input value={domainQuery} onChange={e=>setDomainQuery(e.target.value)} placeholder={t.domainPlaceholder} aria-label={t.domainTitle} autoCapitalize="off" autoCorrect="off" spellCheck={false}/><button type="submit" className="ms-button" disabled={domainChecking}>{domainChecking?t.domainBtnChecking:t.domainBtn}</button></form>{domainError&&<p role="alert" style={{color:"#a02323"}}>{domainError}</p>}{domainResult&&<p role="status"><strong>{domainResult.domain}</strong> {domainResult.available?t.domainAvailable:t.domainTaken}</p>}</div></section>
   <section className="ms-section ms-price-band"><div className="ms-shell"><h2>{t.ctaTitle}</h2><p className="ms-intro">{t.ctaText}</p><div className="ms-actions"><Link href="/#planning" className="ms-button">{t.ctaBtn}</Link></div></div></section>
   <footer className="ms-footer"><div className="ms-shell"><Link href="/" className="ms-brand"><b>MS</b> webdesign.</Link><span>{c.foot}</span><Link href="/login">{t.navClientArea}</Link><span>© {new Date().getFullYear()} MS Webdesign</span></div></footer></main>
