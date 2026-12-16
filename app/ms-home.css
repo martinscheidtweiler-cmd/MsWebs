@@ -25,3 +25,6 @@ body:has(.ms-next){background:#fff;color:#161617;cursor:auto}
 
 /* Affordable subscription catalogue: compact rows, no oversized cards. */
 .ms-plan-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ms-plan{padding:22px;min-width:0}.ms-plan-price{font-size:clamp(28px,3vw,36px);white-space:normal;line-height:1.15;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.ms-plan-price small{font-size:12px;white-space:nowrap}.ms-module-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.ms-module-links a{align-items:center;padding:15px 3px}.ms-module-links .ms-module-name{color:#222}.ms-module-links .ms-module-price{color:#111;font-weight:600;white-space:nowrap}.ms-module-price small{font-size:11px;color:#777;font-weight:400}@media(max-width:850px){.ms-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.ms-plan-grid,.ms-module-links{grid-template-columns:1fr}}
+
+/* Booking fields: comfortable spacing and legible input text. */
+.ms-booking-panel .ms-field-label input,.ms-booking-panel .ms-field-label select,.ms-booking-panel .ms-field-label textarea{font-size:16px;line-height:1.45}
