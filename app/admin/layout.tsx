@@ -8,6 +8,7 @@ import {adminFetch} from "../lib/admin-fetch";
 
 const NAV = [
   { href: "/admin", icon: "📊", label: "Dashboard" },
+  { href: "/admin/stable", icon: "", label: "MS Stable" },
   { href: "/admin/clients", icon: "👥", label: "Klanten" },
   { href: "/admin/requests", icon: "📋", label: "Aanvragen" },
   { href: "/admin/files", icon: "📁", label: "Bestanden" },
