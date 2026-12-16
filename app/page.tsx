@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import "./globals.css";
 import "./ms-home.css";
-import { PLANS } from "./lib/public-pricing";
+import { PLANS, MODULES, formatPrice } from "./lib/public-pricing";
 
 
 type Lang = "nl" | "fr" | "en";
@@ -81,7 +81,7 @@ const translations = {
     pricingHeadingL2: "Alles wat je nodig hebt.",
     pricingSub: "Geen verborgen kosten, geen ingewikkelde keuzes. Eén heldere prijs voor een website die voor jou werkt — vul aan met de add-ons die jouw zaak nodig heeft.",
     packageName: "Website Essential",
-    packagePrice: "€99",
+    packagePrice: "€19,99",
     packageNote: "Geen setup kosten · Premium service voor iedereen",
     packageDesc: "Eén vast bedrag per maand. Jouw website altijd online, veilig en up-to-date — zonder dat je er zelf naar moet omkijken.",
     packageFeatures: [
@@ -176,7 +176,7 @@ const translations = {
     pricingHeadingL2: "Tout ce dont vous avez besoin.",
     pricingSub: "Pas de frais cachés, pas de choix compliqués. Un prix clair pour un site qui fonctionne pour vous — complétez avec les add-ons dont votre activité a besoin.",
     packageName: "Website Essential",
-    packagePrice: "€99",
+    packagePrice: "€19,99",
     packageNote: "Pas de frais de mise en service · Service premium pour tous",
     packageDesc: "Un montant fixe par mois. Votre site toujours en ligne, sécurisé et à jour — sans que vous ayez à vous en soucier.",
     packageFeatures: [
@@ -271,7 +271,7 @@ const translations = {
     pricingHeadingL2: "Everything you need.",
     pricingSub: "No hidden costs, no complicated choices. One clear price for a website that works for you — add the extras your business needs.",
     packageName: "Website Essential",
-    packagePrice: "€99",
+    packagePrice: "€19,99",
     packageNote: "No setup fees · Premium service for everyone",
     packageDesc: "One fixed amount per month. Your website always online, secure and up to date — without you having to worry about it.",
     packageFeatures: [
@@ -423,7 +423,7 @@ export default function Home() {
     }
   };
 
-  useEffect(()=>{const key=new URLSearchParams(window.location.search).get("plan");const p=PLANS.find(x=>x.key===key);if(p){setSelectedPackage(p.name);setService(p.name);}},[]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);const p=PLANS.find(x=>x.key===params.get("plan"));const m=MODULES.find(x=>x.key===params.get("module"));if(p){setSelectedPackage(p.name);setService(p.name);}else if(m){setService(m[lang]);}},[lang]);
   const choose = (service: string) => {
     setSelectedPackage("");
     setService(service);
@@ -454,7 +454,7 @@ export default function Home() {
         <div className="ms-nav-right"><Link href="/login">{c.login}</Link><select value={lang} aria-label="Language" onChange={e=>setLang(e.target.value as Lang)}><option value="nl">NL</option><option value="en">EN</option><option value="fr">FR</option></select><a className="ms-button small" href="#planning">{c.book}</a></div>
       </div></header>
       <section className="ms-hero">
-        <div className="ms-hero-copy ms-enter"><h1>{lang==="nl"?"Digitaal.":lang==="en"?"Digital.":"Digital."}<span>{lang==="nl"?"Voor paardenbedrijven.":lang==="en"?"For the horse world.":"Pour le monde équestre."}</span></h1><p>{lang==="nl"?"Websites, apps en software op maat.":lang==="en"?"Bespoke websites, apps and software.":"Sites web, applications et logiciels sur mesure."}</p><div className="ms-actions"><a className="ms-button" href="#websites">{c.website}</a><a className="ms-button secondary" href="#apps">{c.app}</a></div><p className="ms-note">{lang==="nl"?"Geen opstartkosten. Eén maandabonnement.":lang==="en"?"No setup fees. One monthly subscription.":"Sans frais de démarrage. Un abonnement mensuel."}</p></div>
+        <div className="ms-hero-copy ms-enter"><h1>{lang==="nl"?"Digitaal.":lang==="en"?"Digital.":"Digital."}<span>{lang==="nl"?"Voor paardenbedrijven.":lang==="en"?"For the horse world.":"Pour le monde équestre."}</span></h1><p>{lang==="nl"?"Websites, apps en software op maat.":lang==="en"?"Bespoke websites, apps and software.":"Sites web, applications et logiciels sur mesure."}</p><div className="ms-actions"><a className="ms-button" href="#websites">{c.website}</a><a className="ms-button secondary" href="#apps">{c.app}</a></div><p className="ms-note">{lang==="nl"?"Vanaf €19,99/maand. Geen opstartkosten.":lang==="en"?"From €19.99/month. No setup fees.":"Dès 19,99 €/mois. Sans frais de démarrage."}</p></div>
         <div className="ms-scene" aria-hidden="true" onPointerMove={e=>{if(e.pointerType!=="mouse")return;const rect=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--rx",((.5-(e.clientY-rect.top)/rect.height)*7)+"deg");e.currentTarget.style.setProperty("--ry",(((e.clientX-rect.left)/rect.width-.5)*9)+"deg")}} onPointerLeave={e=>{e.currentTarget.style.setProperty("--rx","0deg");e.currentTarget.style.setProperty("--ry","0deg")}}>
           <div className="ms-stage"><div className="ms-stage-shadow"/><div className="ms-laptop"><div className="ms-laptop-screen"><div className="ms-screen-concept"><div><b>MS / STUDIO</b><span>WEBSITES & APPS</span></div><strong>Designed<br/>to perform.</strong><p>Digital experiences for the horse world.</p><div className="ms-screen-lines"><i/><i/><i/></div></div></div><div className="ms-laptop-base"/></div><div className="ms-phone"><small>MS / STABLE</small><b>Today.</b><div className="ms-phone-progress"/><small>DAILY PLAN</small>{["Atlas · Flatwork","Nova · Jumping","Morning hay","Stable tasks"].map(x=><div className="ms-phone-row" key={x}><i/>{x}</div>)}</div></div>
         </div>
@@ -468,7 +468,7 @@ export default function Home() {
         <Link className="ms-work-item" href="/templates/alba-immo"><div className="ms-work-image"><img src="/portfolio/hippiquepic.png" alt="Hippique.immo concept" loading="lazy"/></div><div className="ms-work-info"><small>{c.projectTypes[1]}</small><h3>Hippique.immo</h3><span>{c.view} ↗</span></div></Link>
       </div><div className="ms-actions"><Link href="/portfolio" className="ms-button secondary">{c.all}</Link></div></div></section>
       <section className="ms-demo-feature" id="demo"><div data-motion><h2>{headline.demo}</h2><p className="ms-intro">{lang==="nl"?"Een gratis, interactieve stalapp.":lang==="en"?"A free, interactive stable app.":"Une application d’écurie interactive et gratuite."}</p><div className="ms-actions"><a className="ms-button" href="/ms-stable-demo.html" download="MS-Stable-Demo.html">{c.download} ↓</a><a className="ms-button secondary" href="/ms-stable-demo.html" target="_blank" rel="noopener noreferrer">{c.open}</a></div><p className="ms-note">{c.demoNote}</p></div></section>
-      <section className="ms-section ms-price-band" id="packages"><div className="ms-shell" data-motion><h2>{headline.price}<br/><span style={{color:"#777"}}>{headline.price2}</span></h2><p className="ms-intro">{lang==="nl"?"Ontwerp, hosting en onderhoud. Eén maandbedrag.":lang==="en"?"Design, hosting and maintenance. One monthly price.":"Design, hébergement et maintenance. Un tarif mensuel."}</p><div className="ms-price-number"><small>{c.from} </small>€{PLANS[0].price}<small>{c.month} · {bookingCopy.vat}</small></div><div className="ms-actions"><Link href="/pakket" className="ms-button">{c.plans}</Link><a className="ms-button secondary" href="#planning">{c.book}</a></div></div></section>
+      <section className="ms-section ms-price-band" id="packages"><div className="ms-shell" data-motion><h2>{headline.price}<br/><span style={{color:"#777"}}>{headline.price2}</span></h2><p className="ms-intro">{lang==="nl"?"Ontwerp, hosting en onderhoud. Eén maandbedrag.":lang==="en"?"Design, hosting and maintenance. One monthly price.":"Design, hébergement et maintenance. Un tarif mensuel."}</p><div className="ms-price-number"><small>{c.from} </small>{formatPrice(PLANS[0].price,lang)}<small>{c.month} · {bookingCopy.vat}</small></div><div className="ms-actions"><Link href="/pakket" className="ms-button">{c.plans}</Link><a className="ms-button secondary" href="#planning">{c.book}</a></div></div></section>
       <section id="planning" className="ms-booking"><div className="ms-shell ms-booking-inner"><div><h2>{bookingCopy.title}</h2><p>{bookingCopy.intro}</p></div>
       <div className="ms-booking-panel">{bookingSuccess?<div className="ms-booking-done" role="status"><h3>{bookingCopy.done}</h3><p>{bookingSuccess.date} · {bookingSuccess.time}</p><p>{bookingCopy.pending}</p><button className="ms-button secondary" type="button" onClick={()=>{setBookingSuccess(null);setSelectedTime("");setBookingStep(1)}}>{t.newBooking}</button></div>:<>
       <div className="ms-booking-steps"><span aria-current={bookingStep===1?"step":undefined}>01 {bookingCopy.step1}</span><span aria-current={bookingStep===2?"step":undefined}>02 {bookingCopy.step2}</span></div>

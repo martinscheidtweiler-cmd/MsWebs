@@ -68,7 +68,7 @@ const jsonLd = {
   description,
   url: siteUrl,
   image: `${siteUrl}/og-image.jpg`,
-  priceRange: '€€',
+  priceRange: '€',
   areaServed: {
     '@type': 'Country',
     name: 'België',
@@ -84,15 +84,15 @@ const jsonLd = {
       '@type': 'Offer',
       itemOffered: {
         '@type': 'Service',
-        name: 'Website op maat',
+        name: 'One-page website',
         description:
-          "Professionele website op maat voor paardenbedrijven, inclusief mobiele optimalisatie en SEO.",
+          "One-page website voor paardenbedrijven, inclusief mobiele optimalisatie, hosting en onderhoud.",
       },
-      price: '99',
+      price: '19.99',
       priceCurrency: 'EUR',
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
-        price: '99',
+        price: '19.99',
         priceCurrency: 'EUR',
         billingDuration: 'P1M',
       },
