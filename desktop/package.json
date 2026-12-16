@@ -1,8 +1,8 @@
 {
   "name": "ms-stable-desktop",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "MS Stable — equestrian workspace",
+  "description": "FLOW — equestrian workspace",
   "author": "MS Webdesign",
   "main": "main.cjs",
   "scripts": {
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "be.mswebdesign.stable.desktop",
-    "productName": "MS Stable",
+    "productName": "FLOW",
     "files": [
       "main.cjs",
       "package.json"
@@ -34,7 +34,7 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "MS-Stable-${version}-${arch}-Setup.${ext}"
+      "artifactName": "FLOW-${version}-${arch}-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,

@@ -16,3 +16,6 @@ All eight optional modules plus horses are visible. Start with one fictional hor
 
 ## Desktop / browser
 The /stable route implements the same company, horse, module and record schema with a desktop workspace and limited demo. Configure NEXT_PUBLIC_MS_STABLE_SUPABASE_URL and NEXT_PUBLIC_MS_STABLE_SUPABASE_PUBLISHABLE_KEY to the **same confirmed app project** as the Expo public variables. The website client database is deliberately not reused by default. Desktop clients use the hosted HTTPS route and need internet. No live database migration is applied by this commit.
+
+## FLOW product structure
+The current application is branded FLOW. Horses is the core. Planning groups riders/training and walker/turnout; Health groups vet/treatment notes, vaccinations/deworming and farrier. The app preserves existing database module keys and company permissions. Old staff/task/feed records are not deleted, but are no longer surfaced in the FLOW product. Horse cards currently use designed placeholders, not actual photos. Existing identifiers and environment variables are retained for continuity. Desktop uses the same hosted workspace; preview packages are not store releases.
