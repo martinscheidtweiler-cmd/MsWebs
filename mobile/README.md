@@ -1,0 +1,12 @@
+# MS Stable — native app starter
+
+One iOS and Android application for all equestrian companies. The web configurator requests modules; it does not grant access or create companies automatically. Core horse records and overview are always included. Eight optional modules provide simple dated items, horse association and completion; they are not yet full veterinary, feed or workforce systems.
+
+## Run locally
+Use Node 22.13+ and the current Expo blank TypeScript template. Run `bash mobile/bootstrap.sh` from the repository. This creates a separate native project in mobile/native and resolves compatible dependencies with Expo. Check the generated lockfile and test with Expo Go or a development build. The native source and app configuration are committed; the generated dependencies/build are not. No binaries or store submissions have been made.
+
+## Tenant isolation
+Use a dedicated MS Stable Supabase project or a confirmed isolated MS Webdesign backend, not Optimus or Horsebidder by assumption. Review and apply `supabase/ms_stable_app.sql`. Configure only the public URL and publishable key in mobile/native/.env. Never ship service-role keys. Provision companies, memberships, and purchased modules with a trusted server/admin workflow. Employees sign in with their own account; memberships determine their allowed company or companies. Horses are always company-specific. Optional records require both membership and an active module. Viewers cannot write. There are no client-side grants for company membership or module activation. Manual provisioning is required at this stage; the web booking request does not activate anything.
+
+## Before publishing
+Verify email confirmation, recovery, account management/deletion, permission policies and session expiry. Test two distinct companies, a viewer, a member without a module and a user without membership; verify cross-company inserts, updates and reads fail. Test app startup without internet and no-config demo. Validate basic features, Android and iOS, accessibility, privacy disclosures, support URL, icons/screenshots and store billing rules for the final B2B model. Configure Expo signing accounts and register the bundle/package identifiers before building with Expo Build/EAS. Run preview builds first; submit only after approval. No actual App Store / Google Play links exist yet. Keep website and native build workflows separate.

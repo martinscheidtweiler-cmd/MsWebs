@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "MS Stable",
+    "slug": "ms-stable",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "be.mswebdesign.stable",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "be.mswebdesign.stable"
+    }
+  }
+}

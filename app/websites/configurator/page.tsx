@@ -1,2 +1,2 @@
-import {StudioConfigurator} from "../../components/studio";
-export default function Page(){return <StudioConfigurator kind="website"/>;}
+import {redirect} from "next/navigation";
+export default function Page(){redirect("/afspraak?kind=website");}
