@@ -1,0 +1,5 @@
+"use client";
+import {useEffect,useState} from "react";
+import {adminFetch} from "../../lib/admin-fetch";
+type Appointment={id:string;appointment_date:string;appointment_time:string;name:string;email:string;company?:string;description?:string;package?:string};
+export default function Appointments(){const [rows,setRows]=useState<Appointment[]>([]);const [status,setStatus]=useState("Laden…");useEffect(()=>{adminFetch("/api/admin/appointments").then(async r=>{if(!r.ok)throw Error();setRows(await r.json());setStatus("");}).catch(()=>setStatus("Afspraken niet beschikbaar."));},[]);return <div><div className="sd-page-header"><div className="sd-page-title">Afspraken</div><div className="sd-page-sub">Binnengekomen aanvragen. Bevestig het moment rechtstreeks met de klant.</div></div><div className="sd-card">{status&&<p role="status">{status}</p>}{!status&&!rows.length&&<p>Geen afspraken.</p>}{rows.map(r=><article key={r.id} style={{padding:"15px 0",borderBottom:"1px solid var(--s-border)"}}><strong>{r.appointment_date} · {r.appointment_time}</strong><p>{r.name} · {r.company||"—"}</p><p>{r.email}</p><p>{r.package} {r.description}</p></article>)}</div></div>;}

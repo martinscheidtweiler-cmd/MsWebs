@@ -3,50 +3,35 @@ import { useState, useEffect } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import "../saas.css";
+import {supabase} from "../lib/supabase";
+import {adminFetch} from "../lib/admin-fetch";
 
 const NAV = [
   { href: "/admin", icon: "📊", label: "Dashboard" },
   { href: "/admin/clients", icon: "👥", label: "Klanten" },
   { href: "/admin/requests", icon: "📋", label: "Aanvragen" },
   { href: "/admin/files", icon: "📁", label: "Bestanden" },
+  { href: "/admin/intakes", icon: "", label: "Intakes" },
+  { href: "/admin/appointments", icon: "", label: "Afspraken" },
   { href: "/admin/billing", icon: "💰", label: "Facturatie" },
 ];
 
-const ADMIN_PASSWORD = "Denita1234!";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [authed, setAuthed] = useState(false);
-  const [pw, setPw] = useState("");
+  const [pw,setPw]=useState("");const [email,setEmail]=useState("");const [checking,setChecking]=useState(true);
   const [error, setError] = useState("");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (localStorage.getItem("ms_admin_auth") === "true") setAuthed(true);
-    }
-  }, []);
-
-  function login(e: React.FormEvent) {
-    e.preventDefault();
-    if (pw === ADMIN_PASSWORD) {
-      localStorage.setItem("ms_admin_auth", "true");
-      setAuthed(true);
-    } else {
-      setError("Ongeldig wachtwoord.");
-    }
-  }
-
-  function logout() {
-    localStorage.removeItem("ms_admin_auth");
-    setAuthed(false);
-    router.push("/");
-  }
-
+  useEffect(()=>{localStorage.removeItem("ms_admin_auth");let alive=true;adminFetch("/api/admin/session").then(r=>r.json()).then(d=>{if(alive)setAuthed(d.authorized===true);}).catch(()=>{}).finally(()=>{if(alive)setChecking(false);});const {data}=supabase.auth.onAuthStateChange((_event,session)=>{if(!session)setAuthed(false);});return()=>{alive=false;data.subscription.unsubscribe();};},[]);
+  async function login(e:React.FormEvent){e.preventDefault();setError("");setChecking(true);try{const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password:pw});if(error)throw error;const r=await adminFetch("/api/admin/session");if(!(await r.json()).authorized){await supabase.auth.signOut();throw Error();}setAuthed(true);setPw("");}catch{setError("Geen beheerderstoegang. Controleer je account en rechten.");}finally{setChecking(false);}}
+  async function logout(){await supabase.auth.signOut();setAuthed(false);router.push("/");}
+  if(checking)return <div className="saas-root ms-member"><div className="sd-loading">Toegang controleren…</div></div>;
   if (!authed) {
     return (
-      <div className="saas-root">
+      <div className="saas-root ms-member">
         <div className="sl-page">
           <div className="sl-left">
             <div className="sl-brand">
@@ -66,12 +51,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="sl-right">
             <div className="sl-form-wrap">
               <div className="sl-form-title">Admin toegang</div>
-              <p className="sl-form-sub">Voer het beheerderswachtwoord in om toegang te krijgen.</p>
+              <p className="sl-form-sub">Log in met je persoonlijke, geautoriseerde beheerdersaccount.</p>
               {error && <div className="sl-error">{error}</div>}
-              <form onSubmit={login}>
+              <form onSubmit={login}><div className="sl-field"><label htmlFor="admin-email">E-mailadres</label><input id="admin-email" type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} required/></div>
                 <div className="sl-field">
                   <label>Wachtwoord</label>
-                  <input type="password" placeholder="••••••••" value={pw} onChange={e => setPw(e.target.value)} required autoFocus />
+                  <input type="password" autoComplete="current-password" placeholder="••••••••" value={pw} onChange={e => setPw(e.target.value)} required autoFocus />
                 </div>
                 <button className="sl-btn-primary" type="submit">Toegang →</button>
               </form>
@@ -87,7 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pageTitle = NAV.find(n => pathname === n.href || (n.href !== "/admin" && pathname.startsWith(n.href)))?.label ?? "Admin";
 
   return (
-    <div className="saas-root">
+    <div className="saas-root ms-member">
       <div className="sd-layout">
         <aside className={`sd-sidebar${sidebarOpen ? " open" : ""}`}>
           <div className="sd-sidebar-brand">

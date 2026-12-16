@@ -1,7 +1,7 @@
 "use client";
+import {adminFetch} from "../../lib/admin-fetch";
 import { useEffect, useState } from "react";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "Denita1234!";
 const ADDON_PRICES: Record<string,number> = {"google-boost":9.99,"webshop":19.99,"appointment":19.99,"extra-lang":9.99};
 const ADDON_NAMES:  Record<string,string> = {"google-boost":"Google Boost","webshop":"Webshop","appointment":"Afspraakmodule","extra-lang":"Extra taal"};
 type Profile = { id:string; business_name:string; subscription_price:number; active_addons:string[]; since:string; };
@@ -11,7 +11,7 @@ export default function AdminBillingPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/admin/clients", { headers: {"x-admin-secret": ADMIN_SECRET} })
+    adminFetch("/api/admin/clients", { headers: {} })
       .then(r => r.json()).then(d => { if (Array.isArray(d)) setClients(d); setLoading(false); });
   }, []);
 

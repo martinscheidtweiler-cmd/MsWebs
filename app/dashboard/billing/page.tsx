@@ -18,6 +18,7 @@ export default function BillingPage() {
   const [portalLoading, setPortalLoading] = useState(false);
   const [portalError, setPortalError] = useState("");
 
+  async function startCheckout(){setPortalLoading(true);setPortalError("");try{const {data:{session}}=await supabase.auth.getSession();if(!session)throw Error("Log opnieuw in.");const r=await fetch("/api/stripe/checkout",{method:"POST",headers:{Authorization:"Bearer "+session.access_token}});const d=await r.json();if(!r.ok)throw Error(d.error);window.location.assign(d.url);}catch(e){setPortalError(e instanceof Error?e.message:"Checkout niet beschikbaar.");setPortalLoading(false);}}
   async function openBillingPortal() {
     setPortalError("");
     setPortalLoading(true);
@@ -58,8 +59,7 @@ export default function BillingPage() {
 
   const mrr         = calcMrr(profile.subscription_price, profile.active_addons);
   const activeAddons = ADDONS.filter(a => profile.active_addons.includes(a.key));
-  const nextDate    = new Date(); nextDate.setMonth(nextDate.getMonth() + 1); nextDate.setDate(1);
-  const nextLabel   = nextDate.toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" });
+  const nextLabel = "Via betaalportaal";
 
   return (
     <div>
@@ -71,7 +71,7 @@ export default function BillingPage() {
         <div className="sd-stat">
           <div className="sd-stat-label">Maandelijks bedrag</div>
           <div className="sd-stat-value">€{mrr.toFixed(2)}</div>
-          <div className="sd-stat-sub">Website Essential + {activeAddons.length} add-ons</div>
+          <div className="sd-stat-sub">{profile.subscription} + {activeAddons.length} add-ons</div>
         </div>
         <div className="sd-stat">
           <div className="sd-stat-label">Betaalmethode</div>
@@ -84,15 +84,15 @@ export default function BillingPage() {
             </>
           ) : (
             <>
-              <div className="sd-stat-value" style={{ fontSize: 15 }}>Nog niet gekoppeld</div>
-              <div className="sd-stat-sub">Neem contact op via WhatsApp voor je betaalgegevens.</div>
+              <div className="sd-stat-value" style={{ fontSize: 15 }}>Nog niet gekoppeld</div><button className="sd-btn sd-btn-primary" disabled={portalLoading} onClick={startCheckout}>Abonnement activeren</button>
+              <div className="sd-stat-sub">Je kunt een goedgekeurd abonnement activeren.</div>
             </>
           )}
         </div>
         <div className="sd-stat">
           <div className="sd-stat-label">Volgende betaling</div>
           <div className="sd-stat-value" style={{ fontSize: 18 }}>{nextLabel}</div>
-          <div className="sd-stat-sub">Automatisch via Stripe</div>
+          <div className="sd-stat-sub">Controleer je werkelijke betaaldatum in Stripe</div>
         </div>
       </div>
       <div className="sd-grid-2" style={{ marginBottom: 20 }}>
@@ -100,7 +100,7 @@ export default function BillingPage() {
           <div className="sd-card-title">Actief abonnement</div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 16, background: "var(--s-off)", borderRadius: 10, marginBottom: 12 }}>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 15 }}>Website Essential</div>
+              <div style={{ fontWeight: 700, fontSize: 15 }}>{profile.subscription}</div>
               <div style={{ fontSize: 12, color: "var(--s-muted)", marginTop: 3 }}>Hosting, SSL, {profile.minutes_included} min/maand</div>
             </div>
             <div style={{ fontWeight: 800, fontSize: 18, color: "var(--s-purple)" }}>€{profile.subscription_price.toFixed(2)}</div>

@@ -1,10 +1,10 @@
 "use client";
+import {adminFetch} from "../../../lib/admin-fetch";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ADDONS, PROJECT_STEPS } from "../../../lib/mock-data";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "Denita1234!";
 const STATUS_OPTIONS = ["intake","in-design","feedback","adjustments","ready","online"];
 const STATUS_LABELS: Record<string,string> = {
   intake:"Intake","in-design":"In opmaak",feedback:"Wacht op feedback",
@@ -34,7 +34,7 @@ export default function ClientDetailPage() {
   const [addingLog, setAddingLog] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/admin/clients/${id}`, { headers: { "x-admin-secret": ADMIN_SECRET } })
+    adminFetch(`/api/admin/clients/${id}`, { headers: { } })
       .then(r => r.json()).then(d => {
         if (d.profile)  setProfile(d.profile);
         if (d.timeLogs) setTimeLogs(d.timeLogs);
@@ -47,21 +47,21 @@ export default function ClientDetailPage() {
   async function saveProfile() {
     if (!profile) return;
     setSaving(true);
-    await fetch(`/api/admin/clients/${id}`, {
-      method:"PUT", headers:{"x-admin-secret":ADMIN_SECRET,"Content-Type":"application/json"},
+    const response=await adminFetch(`/api/admin/clients/${id}`, {
+      method:"PUT", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ business_name:profile.business_name, contact_person:profile.contact_person,
         phone:profile.phone, website_url:profile.website_url, domain:profile.domain,
         website_status:profile.website_status, project_step:profile.project_step,
         active_addons:profile.active_addons }),
     });
-    setSaved(true); setTimeout(() => setSaved(false), 3000); setSaving(false);
+    if(response.ok){setSaved(true);setTimeout(()=>setSaved(false),3000);}else{alert("Opslaan mislukt.");}setSaving(false);
   }
 
   async function addLog() {
     if (!profile || !logForm.description) return;
     setAddingLog(true);
-    const res = await fetch("/api/admin/timelogs", {
-      method:"POST", headers:{"x-admin-secret":ADMIN_SECRET,"Content-Type":"application/json"},
+    const res = await adminFetch("/api/admin/timelogs", {
+      method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({ client_id:id, ...logForm }),
     });
     if (res.ok) {

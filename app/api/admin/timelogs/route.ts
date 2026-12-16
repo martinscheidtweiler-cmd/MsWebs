@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient, verifyAdminToken } from "../../../lib/supabase-admin";
 
 export async function POST(req: Request) {
-  if (!verifyAdminToken(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await verifyAdminToken(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = createAdminClient();
   const body = await req.json();
   const { data, error } = await db.from("time_logs").insert(body).select().single();

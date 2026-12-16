@@ -1,0 +1,5 @@
+"use client";
+import {useEffect,useState} from "react";
+import {adminFetch} from "../../lib/admin-fetch";
+type Intake={client_id:string;business_name:string;contact_person:string;plan_key:string;brief:string;terms_accepted_at:string;checkout_approved:boolean};
+export default function Intakes(){const [rows,setRows]=useState<Intake[]>([]);const [message,setMessage]=useState("Laden…");useEffect(()=>{adminFetch("/api/admin/intakes").then(async r=>{if(!r.ok)throw Error();setRows(await r.json());setMessage("");}).catch(()=>setMessage("Intakes niet beschikbaar."));},[]);return <div><div className="sd-page-header"><div className="sd-page-title">Nieuwe intakes</div></div><div className="sd-card">{message&&<p>{message}</p>}{rows.map(r=><article key={r.client_id} style={{padding:"14px 0",borderBottom:"1px solid var(--s-border)"}}><strong>{r.business_name}</strong><p>{r.contact_person} · {r.plan_key}</p><p style={{whiteSpace:"pre-wrap"}}>{r.brief}</p><p>{r.checkout_approved?"Betaling goedgekeurd":"Nog geen betaalgoedkeuring"}</p></article>)}</div></div>;}

@@ -97,7 +97,7 @@ export default function LoginPage() {
               </button>
             </form>
             
-            <a href="/" className="sl-back">← Terug naar website</a>
+            <div style={{display:"flex",justifyContent:"space-between",gap:12,marginTop:18}}><a href="/forgot-password" className="sl-forgot">Wachtwoord vergeten?</a><a href="/register" className="sl-forgot">Account aanmaken</a></div><a href="/" className="sl-back">← Terug naar website</a>
           </div>
         </div>
       </div>

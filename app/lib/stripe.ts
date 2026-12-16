@@ -30,7 +30,7 @@ function flatten(obj: unknown, prefix = "", out: [string, string][] = []): [stri
 async function stripeRequest<T = any>(
   path: string,
   method: "GET" | "POST" | "DELETE" = "POST",
-  params?: Record<string, unknown>
+  params?: Record<string, unknown>, idempotencyKey?: string
 ): Promise<T> {
   const url = `${STRIPE_API}${path}`;
   const init: RequestInit = {
@@ -38,6 +38,7 @@ async function stripeRequest<T = any>(
     headers: {
       Authorization: `Bearer ${secretKey()}`,
       "Content-Type": "application/x-www-form-urlencoded",
+      ...(idempotencyKey?{"Idempotency-Key":idempotencyKey}:{}),
     },
   };
   if (params && method !== "GET") {
@@ -156,4 +157,9 @@ export function verifyWebhookSignature(payload: string, sigHeader: string, secre
   } catch {
     return false;
   }
+}
+
+export async function createCheckout(opts:{customerEmail:string;userId:string;planKey:string;name:string;cents:number;idempotencyKey:string}){
+ const meta={ms_user_id:opts.userId,ms_plan:opts.planKey};
+ return stripeRequest<{id:string;url:string|null}>("/checkout/sessions","POST",{mode:"subscription",customer_email:opts.customerEmail,client_reference_id:opts.userId,metadata:meta,subscription_data:{metadata:meta},line_items:[{quantity:1,price_data:{currency:"eur",unit_amount:opts.cents,tax_behavior:"exclusive",recurring:{interval:"month"},product_data:{name:"MS Webdesign — "+opts.name}}}],automatic_tax:{enabled:true},tax_id_collection:{enabled:true},billing_address_collection:"required",success_url:"https://www.mswebdesign.be/dashboard/billing?checkout=success",cancel_url:"https://www.mswebdesign.be/dashboard/billing?checkout=cancel"},opts.idempotencyKey);
 }

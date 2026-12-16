@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createAdminClient } from "../../lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key"
-    );
+    const supabase = createAdminClient();
 
     const { data, error } = await supabase
       .from("appointments")
@@ -18,7 +15,7 @@ export async function GET() {
 
     const slots = (data || []).map(
       (item: { appointment_date: string; appointment_time: string }) =>
-        `${item.appointment_date}_${item.appointment_time}`
+        `${item.appointment_date}_${item.appointment_time.slice(0,5)}`
     );
 
     return NextResponse.json({ slots });

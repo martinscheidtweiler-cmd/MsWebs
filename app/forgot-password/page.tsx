@@ -1,0 +1,6 @@
+"use client";
+import {useState} from "react";
+import Link from "next/link";
+import {supabase} from "../lib/supabase";
+import "../saas.css";
+export default function Forgot(){const [email,setEmail]=useState("");const [busy,setBusy]=useState(false);const [sent,setSent]=useState(false);const [error,setError]=useState("");async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:location.origin+"/set-password"});if(error)throw error;setSent(true);}catch{setError("Aanvraag niet verwerkt. Probeer later opnieuw.");}finally{setBusy(false);}}return <main className="saas-root ms-member"><div className="sl-right" style={{minHeight:"100vh"}}><div className="sl-form-wrap"><h1 className="sl-form-title">Wachtwoord vergeten</h1>{sent?<p role="status">Als je account bestaat, ontvang je een link om je wachtwoord te herstellen.</p>:<form onSubmit={submit}><div className="sl-field"><label htmlFor="forgot-email">E-mailadres</label><input id="forgot-email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)}/></div><button className="sl-btn-primary" disabled={busy}>Herstellink aanvragen</button></form>}{error&&<p role="alert">{error}</p>}<Link href="/login" className="sl-back">Terug naar inloggen</Link></div></div></main>;}

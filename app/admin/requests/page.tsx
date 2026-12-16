@@ -1,7 +1,7 @@
 "use client";
+import {adminFetch} from "../../lib/admin-fetch";
 import { useEffect, useState } from "react";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "Denita1234!";
 type Req = { id: string; title: string; status: string; priority: string; created_at: string; profiles?: { business_name: string }; };
 const STATUSES = ["new","in-progress","waiting","done"] as const;
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
@@ -15,14 +15,14 @@ export default function AdminRequestsPage() {
   const [loading,  setLoading]  = useState(true);
 
   useEffect(() => {
-    fetch("/api/admin/requests", { headers: { "x-admin-secret": ADMIN_SECRET } })
+    adminFetch("/api/admin/requests", { headers: { } })
       .then(r => r.json()).then(d => { if (Array.isArray(d)) setRequests(d); setLoading(false); });
   }, []);
 
   async function updateStatus(id: string, status: string) {
     setRequests(prev => prev.map(r => r.id === id ? { ...r, status } : r));
-    await fetch("/api/admin/requests", {
-      method: "PUT", headers: { "x-admin-secret": ADMIN_SECRET, "Content-Type": "application/json" },
+    await adminFetch("/api/admin/requests", {
+      method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, status }),
     });
   }

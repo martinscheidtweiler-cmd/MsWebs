@@ -12,6 +12,7 @@ const STEP_LABELS: Record<string, string> = {
 export default function ProjectPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [feedback,setFeedback]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
 
   useEffect(() => {
     async function load() {
@@ -27,6 +28,7 @@ export default function ProjectPage() {
   if (loading) return <div className="sd-loading">Laden…</div>;
   if (!profile) return <div className="sd-loading">Geen profiel gevonden.</div>;
 
+  async function review(approved:boolean){if(!profile||busy||(!approved&&!feedback.trim()))return;setBusy(true);setMessage("");try{const {error}=await supabase.from("requests").insert({client_id:profile.id,title:approved?"Ontwerp goedgekeurd":"Feedback op ontwerp",description:feedback.trim()||"Klant heeft het ontwerp goedgekeurd.",type:"Design aanpassen",priority:"Normaal",status:"new"});if(error)throw error;setMessage("Opgeslagen. MS Webdesign bekijkt je reactie.");setFeedback("");}catch{setMessage("Opslaan mislukt.");}finally{setBusy(false);}}
   const currentIdx = STEP_ORDER.indexOf(profile.project_step);
 
   return (
@@ -81,6 +83,7 @@ export default function ProjectPage() {
           })}
         </div>
       </div>
+      {profile.project_step==="feedback"&&profile.website_url&&/^https?:\/\//i.test(profile.website_url)&&<div className="sd-card" style={{marginTop:20}}><div className="sd-card-title">Ontwerp beoordelen</div><a href={profile.website_url} target="_blank" rel="noopener noreferrer">Open ontwerp ↗</a><textarea className="sd-input" rows={4} value={feedback} onChange={e=>setFeedback(e.target.value)} placeholder="Feedback (optioneel bij goedkeuring)"/><div style={{display:"flex",gap:10,marginTop:12}}><button className="sd-btn sd-btn-primary" disabled={busy} onClick={()=>review(true)}>Ontwerp goedkeuren</button><button className="sd-btn sd-btn-secondary" disabled={busy||!feedback.trim()} onClick={()=>review(false)}>Feedback indienen</button></div>{message&&<p role="status">{message}</p>}</div>}
       <div className="sd-card" style={{ marginTop: 20 }}>
         <div className="sd-card-title">Website details</div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>

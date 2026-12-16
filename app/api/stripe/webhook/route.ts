@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "../../../lib/supabase-admin";
 import { verifyWebhookSignature } from "../../../lib/stripe";
+import {PLANS} from "../../../lib/public-pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,20 @@ export async function POST(req: Request) {
 
   try {
     switch (event.type) {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded": {
+        const session=event.data.object;
+        if(session.mode!=="subscription"||session.payment_status!=="paid"||typeof session.customer!=="string"||typeof session.subscription!=="string")break;
+        const uid=session.metadata?.ms_user_id;const key=session.metadata?.ms_plan;
+        const plan=PLANS.find(p=>p.key===key&&!p.from);
+        if(!uid||session.client_reference_id!==uid||!plan)break;
+        const {data:intake,error:ie}=await db.from("ms_intakes").select("plan_key,checkout_approved,contract_accepted_at").eq("client_id",uid).single();
+        if(ie)throw ie;if(!intake?.checkout_approved||!intake.contract_accepted_at||intake.plan_key!==key)break;
+        const {data:p,error:pe}=await db.from("profiles").select("stripe_customer_id,stripe_subscription_id").eq("id",uid).single();
+        if(pe)throw pe;if(p.stripe_subscription_id&&p.stripe_subscription_id!==session.subscription)throw Error("Conflicting subscription");
+        const {error}=await db.from("profiles").update({stripe_customer_id:session.customer,stripe_subscription_id:session.subscription,subscription:plan.key,subscription_price:plan.price}).eq("id",uid);
+        if(error)throw error;break;
+      }
       case "invoice.paid":
       case "invoice.payment_failed":
       case "invoice.finalized":
@@ -52,11 +67,11 @@ export async function POST(req: Request) {
 
         const dateTs = invoice.status_transitions?.paid_at ?? invoice.created;
         const date = new Date(dateTs * 1000).toISOString().slice(0, 10);
-        const amount = (invoice.amount_paid ?? invoice.amount_due ?? 0) / 100;
+        const amount = (invoice.status==="paid" ? (invoice.amount_paid??0) : (invoice.amount_due??0)) / 100;
         const status = STATUS_MAP[invoice.status as string] ?? invoice.status;
         const pdfUrl = invoice.invoice_pdf ?? invoice.hosted_invoice_url ?? null;
 
-        await db.from("invoices").upsert({
+        const {error:invoiceError}=await db.from("invoices").upsert({
           id: invoice.id,
           client_id: profile.id,
           date,
@@ -64,6 +79,7 @@ export async function POST(req: Request) {
           status,
           pdf_url: pdfUrl,
         });
+        if(invoiceError)throw invoiceError;
         break;
       }
       default:

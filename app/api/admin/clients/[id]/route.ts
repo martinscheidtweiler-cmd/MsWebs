@@ -1,24 +1,5 @@
-import { NextRequest, NextResponse } from "next/server";
-import { supabaseServer } from "../../../../../lib/supabase-server";
-
-export async function GET(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
-  const { id } = await paramsPromise;
-  const db = supabaseServer();
-  const [profile, timeLogs, requests, uploads] = await Promise.all([
-    db.from("profiles").select("*").eq("id", id).single(),
-    db.from("time_logs").select("*").eq("client_id", id).order("date", { ascending: false }),
-    db.from("requests").select("*").eq("client_id", id).order("created_at", { ascending: false }),
-    db.from("uploads").select("*").eq("client_id", id).order("created_at", { ascending: false }),
-  ]);
-  if (profile.error) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  return NextResponse.json({ profile: profile.data, timeLogs: timeLogs.data ?? [], requests: requests.data ?? [], uploads: uploads.data ?? [] });
-}
-
-export async function PUT(req: Request, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
-  const { id } = await paramsPromise;
-  const body = await req.json();
-  const db = supabaseServer();
-  const { error } = await db.from("profiles").update(body).eq("id", id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json({ ok: true });
-}
+import {NextResponse} from "next/server";
+import {createAdminClient,verifyAdminToken} from "../../../../lib/supabase-admin";
+type Context={params:Promise<{id:string}>};
+export async function GET(req:Request,{params}:Context){if(!(await verifyAdminToken(req)))return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const db=createAdminClient();const [profile,logs,requests,uploads]=await Promise.all([db.from("profiles").select("*").eq("id",id).single(),db.from("time_logs").select("*").eq("client_id",id).order("date",{ascending:false}),db.from("requests").select("*").eq("client_id",id).order("created_at",{ascending:false}),db.from("uploads").select("*").eq("client_id",id).order("created_at",{ascending:false})]);if(profile.error)return NextResponse.json({error:"Not found"},{status:404});if(logs.error||requests.error||uploads.error)return NextResponse.json({error:"Data unavailable"},{status:500});return NextResponse.json({profile:profile.data,timeLogs:logs.data,requests:requests.data,uploads:uploads.data});}
+export async function PUT(req:Request,{params}:Context){if(!(await verifyAdminToken(req)))return NextResponse.json({error:"Unauthorized"},{status:401});const {id}=await params;const body=await req.json();const changes:Record<string,unknown>={};for(const k of ["business_name","contact_person","phone","website_url","domain","website_status","project_step"]){if(typeof body[k]==="string"||body[k]===null)changes[k]=body[k];}if(changes.website_url&&!(typeof changes.website_url==="string"&&/^https?:\/\//i.test(changes.website_url)))return NextResponse.json({error:"Invalid URL"},{status:400});const {error}=await createAdminClient().from("profiles").update(changes).eq("id",id);return NextResponse.json(error?{error:"Update failed"}:{ok:true},{status:error?500:200});}

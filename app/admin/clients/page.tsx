@@ -1,9 +1,9 @@
 "use client";
+import {adminFetch} from "../../lib/admin-fetch";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ADDONS } from "../../lib/mock-data";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "Denita1234!";
 const ADDON_PRICES: Record<string, number> = { "google-boost": 9.99, "webshop": 19.99, "appointment": 19.99, "extra-lang": 9.99 };
 type Profile = { id: string; business_name: string; contact_person: string; website_url?: string; website_status: string; active_addons: string[]; subscription_price: number; since: string; last_update: string; };
 const WS_LABELS: Record<string, { label: string; cls: string }> = {
@@ -19,7 +19,7 @@ const EMPTY_FORM = {
   phone: "",
   website_url: "",
   domain: "",
-  subscription_price: 29.99,
+  subscription_price: 19.99,
   minutes_included: 30,
   active_addons: [] as string[],
 };
@@ -36,7 +36,7 @@ export default function ClientsPage() {
   const [successMsg, setSuccessMsg] = useState("");
 
   function load() {
-    fetch("/api/admin/clients", { headers: { "x-admin-secret": ADMIN_SECRET } })
+    adminFetch("/api/admin/clients", { headers: { } })
       .then(r => r.json()).then(d => { if (Array.isArray(d)) setClients(d); setLoading(false); });
   }
 
@@ -64,9 +64,9 @@ export default function ClientsPage() {
     }
     setCreating(true);
     try {
-      const res = await fetch("/api/admin/clients", {
+      const res = await adminFetch("/api/admin/clients", {
         method: "POST",
-        headers: { "x-admin-secret": ADMIN_SECRET, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
@@ -76,7 +76,7 @@ export default function ClientsPage() {
         return;
       }
       let msg = "✓ Klant aangemaakt.";
-      msg += data.emailSent ? " Uitnodigingsmail verstuurd." : " ⚠ Uitnodigingsmail kon niet verstuurd worden — controleer de Resend-instellingen.";
+      msg += data.emailSent ? " Uitnodigingsmail verstuurd." : " Geen uitnodigingsmail verstuurd.";
       if (data.stripeError) msg += ` ⚠ Stripe: ${data.stripeError}`;
       setSuccessMsg(msg);
       setForm(EMPTY_FORM);

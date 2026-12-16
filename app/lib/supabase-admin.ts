@@ -1,15 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
-
-// Server-side only — uses service role key (bypasses RLS)
-export function createAdminClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-  return createClient(url, key, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
-}
-
-export function verifyAdminToken(req: Request): boolean {
-  const token = req.headers.get("x-admin-secret");
-  return token === process.env.ADMIN_SECRET;
-}
+import {createClient} from "@supabase/supabase-js";
+export function createAdminClient(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!url||!key)throw Error("Database configuration missing");return createClient(url,key,{auth:{autoRefreshToken:false,persistSession:false}});}
+export async function verifiedUser(req:Request){const token=req.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];if(!token)return null;try{const {data,error}=await createAdminClient().auth.getUser(token);return error?null:data.user;}catch{return null;}}
+export async function verifyAdminToken(req:Request){const user=await verifiedUser(req);if(!user)return false;return (process.env.MS_ADMIN_USER_IDS||"").split(",").map(x=>x.trim()).filter(Boolean).includes(user.id)||user.app_metadata?.ms_webdesign_admin===true;}

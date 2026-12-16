@@ -1,8 +1,8 @@
 "use client";
+import {adminFetch} from "../lib/admin-fetch";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-const ADMIN_SECRET = process.env.NEXT_PUBLIC_ADMIN_SECRET ?? "Denita1234!";
 const ADDON_PRICES: Record<string, number> = { "google-boost": 9.99, "webshop": 19.99, "appointment": 19.99, "extra-lang": 9.99 };
 
 type Profile = { id: string; business_name: string; contact_person: string; email?: string; website_url?: string; website_status: string; active_addons: string[]; subscription_price: number; since: string; last_update: string; };
@@ -25,10 +25,10 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     async function load() {
-      const headers = { "x-admin-secret": ADMIN_SECRET };
+      const headers = { };
       const [cr, rr] = await Promise.all([
-        fetch("/api/admin/clients",  { headers }),
-        fetch("/api/admin/requests", { headers }),
+        adminFetch("/api/admin/clients",  { headers }),
+        adminFetch("/api/admin/requests", { headers }),
       ]);
       if (cr.ok) setClients(await cr.json());
       if (rr.ok) setRequests(await rr.json());

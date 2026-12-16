@@ -7,6 +7,7 @@ import "../saas.css";
 
 const NAV = [
   { href: "/dashboard",          icon: "🏠", label: "Overzicht" },
+  { href: "/dashboard/intake", icon: "", label: "Intake" },
   { href: "/dashboard/project",  icon: "📋", label: "Projectstatus" },
   { href: "/dashboard/requests", icon: "✏️", label: "Wijzigingen" },
   { href: "/dashboard/billing",  icon: "💳", label: "Facturen" },
@@ -18,13 +19,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authorized,setAuthorized]=useState(false);
   const [business, setBusiness] = useState("Klantenportaal");
   const [initials, setInitials] = useState("K");
 
   useEffect(() => {
     async function checkSession() {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { router.push("/login"); return; }
+      if (!session) { router.replace("/login"); return; }
+      const {data:verified,error}=await supabase.auth.getUser();if(error||!verified.user){router.replace("/login");return;}setAuthorized(true);
 
       // Try from cache first, then from DB
       const cachedBiz  = localStorage.getItem("ms_user_business");
@@ -60,6 +63,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push("/login");
   }
 
+  if(!authorized)return <div className="saas-root ms-member"><div className="sd-loading">Toegang controleren…</div></div>;
   const pageTitle = NAV.find(n => n.href === pathname)?.label ?? "Dashboard";
 
   return (

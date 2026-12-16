@@ -6,7 +6,7 @@ import { createCustomer, createSubscription } from "../../../lib/stripe";
 import { sendEmail, welcomeEmailHtml } from "../../../lib/email";
 
 export async function GET(req: Request) {
-  if (!verifyAdminToken(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await verifyAdminToken(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const db = createAdminClient();
   const { data, error } = await db.from("profiles").select("*").order("created_at", { ascending: false });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!verifyAdminToken(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!(await verifyAdminToken(req))) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const body = await req.json();
   const {
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
       phone: phone ?? null,
       website_url: website_url ?? null,
       domain: domain ?? null,
-      subscription_price: subscription_price ?? 29.99,
+      subscription_price: subscription_price ?? 19.99,
       active_addons: active_addons ?? [],
       minutes_included: minutes_included ?? 30,
     })
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
   let stripeSubscriptionId: string | null = null;
   let stripeError: string | null = null;
 
-  if (process.env.STRIPE_SECRET_KEY) {
+  if (body.create_subscription === true && process.env.MS_CHECKOUT_ENABLED === "true" && process.env.STRIPE_SECRET_KEY) {
     try {
       const customer = await createCustomer({
         email,
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
       });
 
       const items = [
-        { name: "Website Essential", unitAmountCents: Math.round((subscription_price ?? 29.99) * 100) },
+        { name: "Website Essential", unitAmountCents: Math.round((subscription_price ?? 19.99) * 100) },
       ];
       for (const key of active_addons ?? []) {
         const addon = ADDONS.find((a) => a.key === key);
@@ -125,7 +125,7 @@ export async function POST(req: Request) {
   // 4. Uitnodigingsmail versturen met link om wachtwoord te kiezen
   let emailSent = false;
   let emailError: string | null = null;
-  try {
+  if(body.send_invite === true) try {
     const origin = new URL(req.url).origin;
     const { data: linkData, error: linkError } = await db.auth.admin.generateLink({
       type: "recovery",
