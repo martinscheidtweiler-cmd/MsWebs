@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ -e native ]; then echo "native already exists; preserve your work and update manually."; exit 1; fi
-npx create-expo-app@latest native --template blank-typescript
+npx --yes create-expo-app@latest native --template blank-typescript --yes
 cp source/App.tsx source/app.json source/eas.json native/
 cp source/.env.example native/.env.example
 cd native

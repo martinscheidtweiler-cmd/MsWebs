@@ -32,24 +32,6 @@ interface Project {
 
 const PROJECTS: Project[] = [
   {
-    id: "haarhuys",
-    title: "'t Haarhuys",
-    client: "Nathalie V.",
-    sector: "Kapsalon",
-    type: "Multi-pagina",
-    addons: ["Webshop Module", "Afspraakmodule"],
-    pakket: "Website Essential",
-    languages: ["NL"],
-    accent: "#c97d4e",
-    url: "/templates/haarhuys",
-    external: false,
-    featured: true,
-    year: 2025,
-    desc: "Curly hair specialist in Nijlen. Donker luxury design met webshop en workshopmodule.",
-    tags: ["Dark", "Webshop", "Workshops"],
-    image: "/portfolio/haarhuyspic.png",
-  },
-  {
     id: "bomaco",
     title: "Bomaco Winter Jumping",
     client: "Bomaco vzw",
@@ -85,61 +67,7 @@ const PROJECTS: Project[] = [
     tags: ["Vastgoed", "Luxury", "Cinematic"],
     image: "/portfolio/hippiquepic.png",
   },
-  {
-    id: "vls",
-    title: "VLS Verwarming",
-    client: "VLS bvba",
-    sector: "Verwarming & Sanitair",
-    type: "Multi-pagina",
-    addons: ["Google Boost"],
-    pakket: "Website Essential",
-    languages: ["NL"],
-    accent: "#2563eb",
-    url: "/templates/vls-verwarming",
-    external: false,
-    featured: false,
-    year: 2025,
-    desc: "Premium template met scroll-driven animatie, depannage-CTA en klantreviews.",
-    tags: ["Dark", "Animatie", "Lokaal"],
-    image: "/portfolio/vlspic.png",
-  },
-  {
-    id: "kapper-nijlen",
-    title: "Kapsalon Nijlen",
-    client: "IMAD & Mahmoud",
-    sector: "Barbershop",
-    type: "One-pager",
-    addons: ["Afspraakmodule", "Google Boost"],
-    pakket: "Website Essential",
-    languages: ["NL"],
-    image: "/portfolio/kapsalonnijlenpic.png",
-    accent: "#e53e3e",
-    url: "/templates/kapper-nijlen",
-    external: false,
-    featured: false,
-    year: 2025,
-    desc: "Energieke barbershop website met online reservaties en teamoverzicht.",
-    tags: ["Rood", "Modern", "Reservaties"],
-  },
-  {
-    id: "edison",
-    title: "Edison Electricity",
-    client: "Edison bvba",
-    sector: "Elektricien",
-    type: "Multi-pagina",
-    addons: ["Google Boost"],
-    pakket: "Website Essential",
-    languages: ["NL"],
-    accent: "#18b4c8",
-    url: "/templates/edison-electricity",
-    external: false,
-    featured: false,
-    year: 2024,
-    desc: "32+ jaar ervaring. Teal design met 24/7 noodservice-CTA en projectengalerij.",
-    tags: ["Teal", "Noodservice", "Projecten"],
-  },
 ];
-
 
 const copy={
 nl:{nav:["Websites","Apps","Portfolio","Abonnementen","Gratis demo"],login:"Klantengedeelte",book:"Plan een gesprek",title:"Goed design.\nEchte projecten.",intro:"Een selectie websites en digitale concepten. Ontdek hoe we ideeën omzetten in digitale producten.",filters:["Paardenwereld","Alle projecten"],search:"Zoek een project",empty:"Geen projecten gevonden.",view:"Bekijk project",concept:"Concept",project:"Project",footer:"Digital design & technology voor de paardenwereld."},
@@ -148,6 +76,6 @@ fr:{nav:["Sites web","Applications","Portfolio","Abonnements","Démo gratuite"],
 };
 
 export default function PortfolioPage(){
- const [lang,setLang]=useStudioLanguage();const [all,setAll]=useState(false);const t=copy[lang];const projects=PROJECTS.filter(p=>all||["bomaco","hippique"].includes(p.id));
- return <StudioFrame lang={lang} onLanguage={setLang}><div className="studio-content"><StudioBack lang={lang} href="/websites"/><h1>Portfolio.</h1><div className="studio-portfolio-grid">{projects.map(p=><a key={p.id} href={p.url} className="studio-portfolio-item" target={p.external?"_blank":undefined} rel={p.external?"noopener noreferrer":undefined}><div className="studio-portfolio-image">{p.image?<img src={p.image} alt={p.title} loading="lazy"/>:<strong>{p.title}</strong>}</div><div className="studio-portfolio-label"><div><h2>{p.title}</h2><p>{p.client==="Demo"?t.concept:t.project} · {p.sector}</p></div><span>↗</span></div></a>)}</div><div className="studio-portfolio-footer"><button className="studio-secondary" onClick={()=>setAll(v=>!v)}>{all?t.filters[0]:t.filters[1]}</button><Link className="studio-secondary" href={localLink("/afspraak?kind=website",lang)}>{lang==="nl"?"Maak een afspraak":lang==="en"?"Book an appointment":"Prendre rendez-vous"} ↗</Link></div></div></StudioFrame>;
+ const [lang,setLang]=useStudioLanguage();const t=copy[lang];const projects=PROJECTS;
+ return <StudioFrame lang={lang} onLanguage={setLang}><div className="studio-content"><StudioBack lang={lang} href="/websites"/><h1>Portfolio.</h1><div className="studio-portfolio-grid">{projects.map(p=><a key={p.id} href={p.url} className="studio-portfolio-item" target={p.external?"_blank":undefined} rel={p.external?"noopener noreferrer":undefined}><div className="studio-portfolio-image">{p.image?<img src={p.image} alt={p.title} loading="lazy"/>:<strong>{p.title}</strong>}</div><div className="studio-portfolio-label"><div><h2>{p.title}</h2><p>{p.client==="Demo"?t.concept:t.project} · {p.sector}</p></div><span>↗</span></div></a>)}</div><div className="studio-portfolio-footer"><Link className="studio-secondary" href={localLink("/afspraak?kind=website",lang)}>{lang==="nl"?"Maak een afspraak":lang==="en"?"Book an appointment":"Prendre rendez-vous"} ↗</Link></div></div></StudioFrame>;
 }

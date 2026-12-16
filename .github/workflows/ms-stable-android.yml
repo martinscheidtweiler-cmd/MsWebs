@@ -1,0 +1,60 @@
+name: MS Stable Android test build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/ms-stable-android.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ms-stable-android
+  cancel-in-progress: true
+jobs:
+  android-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare Expo native project
+        run: bash mobile/bootstrap.sh
+      - name: Check TypeScript
+        working-directory: mobile/native
+        run: npx tsc --noEmit
+      - name: Verify iOS and Android JavaScript bundles
+        working-directory: mobile/native
+        run: npx expo export --platform all --output-dir dist-preview
+      - name: Generate Android native project
+        working-directory: mobile/native
+        run: npx expo prebuild --platform android --no-install
+      - name: Compile standalone Android demo APK
+        working-directory: mobile/native/android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon
+      - name: Upload Android test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ms-stable-android-preview
+          path: mobile/native/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save dependency lock for reproducibility
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ms-stable-expo-lock
+          path: mobile/native/package-lock.json
+          if-no-files-found: ignore
+          retention-days: 14
