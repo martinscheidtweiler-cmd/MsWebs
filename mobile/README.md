@@ -13,3 +13,6 @@ Verify email confirmation, recovery, account management/deletion, permission pol
 
 ## Demo restrictions
 All eight optional modules plus horses are visible. Start with one fictional horse and one example per module; add at most one additional horse and one additional item per module per demo session. Web demo stores limits locally until reset. Native demo resets when closed. No live data is used. The Android CI job attempts a locally signed, standalone test APK with no production credentials. It is not a Play Store release. Inspect the Actions job and its artifact before sharing; iOS still needs a separate build/signing environment.
+
+## Desktop / browser
+The /stable route implements the same company, horse, module and record schema with a desktop workspace and limited demo. Configure NEXT_PUBLIC_MS_STABLE_SUPABASE_URL and NEXT_PUBLIC_MS_STABLE_SUPABASE_PUBLISHABLE_KEY to the **same confirmed app project** as the Expo public variables. The website client database is deliberately not reused by default. Desktop clients use the hosted HTTPS route and need internet. No live database migration is applied by this commit.
