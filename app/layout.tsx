@@ -3,9 +3,9 @@ import type { Metadata } from 'next'
 
 const siteUrl = 'https://www.mswebdesign.be'
 const siteName = 'MS Webdesign'
-const title = 'MS Webdesign — Professionele websites op maat in Vlaanderen & België'
+const title = 'MS Webdesign — Websites, apps en software voor de paardenwereld'
 const description =
-  "MS Webdesign bouwt moderne, snelle websites die converteren voor zelfstandigen en KMO's in Vlaanderen. Van idee tot live website in 2 werkdagen, professioneel online vanaf €29,99/maand."
+  "MS Webdesign ontwikkelt websites, webshops, apps en veilingplatformen voor paardenbedrijven. Op maat, zonder opstartkosten en met een maandelijks abonnement."
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -14,18 +14,7 @@ export const metadata: Metadata = {
     template: '%s | MS Webdesign',
   },
   description,
-  keywords: [
-    'webdesign',
-    'website laten maken',
-    'websitebouwer',
-    'webdesigner Vlaanderen',
-    'webdesign België',
-    'professionele website',
-    'website op maat',
-    'goedkope website laten maken',
-    'website voor zelfstandigen',
-    'website KMO',
-  ],
+  keywords: ['hippisch webdesign', 'website paardenstal', 'paarden website', 'paarden app', 'hippisch vastgoed', 'paardenveiling software', 'equestrian web design', 'equestrian software'],
   authors: [{ name: 'MS Webdesign' }],
   creator: 'MS Webdesign',
   publisher: 'MS Webdesign',
@@ -46,7 +35,7 @@ export const metadata: Metadata = {
         url: '/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'MS Webdesign — Websites die niet alleen mooi zijn, ze converteren.',
+        alt: 'MS Webdesign — Digitale oplossingen voor de paardenwereld.',
       },
     ],
   },
@@ -97,7 +86,7 @@ const jsonLd = {
         '@type': 'Service',
         name: 'Website op maat',
         description:
-          "Professionele website op maat, van idee tot live website in 2 werkdagen, inclusief mobiele optimalisatie en SEO.",
+          "Professionele website op maat voor paardenbedrijven, inclusief mobiele optimalisatie en SEO.",
       },
       price: '29.99',
       priceCurrency: 'EUR',
