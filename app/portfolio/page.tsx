@@ -1,7 +1,9 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
-import "../ms-home.css";
+import {StudioFrame,StudioBack} from "../components/studio";
+import {useStudioLanguage,localLink} from "../lib/studio-language";
+import "./portfolio-studio.css";
 type Lang="nl"|"en"|"fr";
 interface Project {
   id: string;
@@ -144,17 +146,8 @@ nl:{nav:["Websites","Apps","Portfolio","Abonnementen","Gratis demo"],login:"Klan
 en:{nav:["Websites","Apps","Work","Subscriptions","Free demo"],login:"Client area",book:"Book a call",title:"Great design.\nReal projects.",intro:"A selection of websites and digital concepts. Explore how we turn ideas into digital products.",filters:["Horse industry","All projects"],search:"Search projects",empty:"No projects found.",view:"View project",concept:"Concept",project:"Project",footer:"Digital design & technology for the horse industry."},
 fr:{nav:["Sites web","Applications","Portfolio","Abonnements","Démo gratuite"],login:"Espace client",book:"Prendre rendez-vous",title:"Un design soigné.\nDe vrais projets.",intro:"Une sélection de sites et de concepts digitaux.",filters:["Monde équestre","Tous les projets"],search:"Rechercher",empty:"Aucun projet trouvé.",view:"Voir le projet",concept:"Concept",project:"Projet",footer:"Design digital et technologie pour le monde équestre."}
 };
+
 export default function PortfolioPage(){
- const [lang,setLang]=useState<Lang>("nl");
- const [all,setAll]=useState(false);
- const [search,setSearch]=useState("");
- const t=copy[lang];
- const projects=PROJECTS.filter(p=>(all||["bomaco","hippique"].includes(p.id))&&[p.title,p.sector,p.desc,...(p.tags||[])].join(" ").toLowerCase().includes(search.toLowerCase().trim()));
- return <main className="ms-next" lang={lang}>
- <header className="ms-nav"><div className="ms-shell ms-nav-inner"><Link href="/" className="ms-brand"><b>MS</b> webdesign.</Link><nav className="ms-nav-links" aria-label="Main navigation">{t.nav.map((label,i)=><Link key={label} href={["/#websites","/#apps","/portfolio","/pakket","/#demo"][i]} aria-current={i===2?"page":undefined}>{label}</Link>)}</nav><div className="ms-nav-right"><Link href="/login">{t.login}</Link><select value={lang} onChange={e=>setLang(e.target.value as Lang)} aria-label="Language"><option value="nl">NL</option><option value="en">EN</option><option value="fr">FR</option></select><Link className="ms-button small" href="/#planning">{t.book}</Link></div></div></header>
- <section className="ms-subhead"><div className="ms-shell ms-enter"><h1 style={{whiteSpace:"pre-line"}}>{t.title}</h1></div></section>
- <section className="ms-section ms-shell"><div className="ms-filter"><button aria-pressed={!all} onClick={()=>setAll(false)}>{t.filters[0]}</button><button aria-pressed={all} onClick={()=>setAll(true)}>{t.filters[1]}</button><input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t.search} aria-label={t.search}/></div>
- <div className="ms-work-grid">{projects.map(p=><a key={p.id} href={p.url} className="ms-work-item" target={p.external?"_blank":undefined} rel={p.external?"noopener noreferrer":undefined}><div className="ms-work-image">{p.image?<img src={p.image} alt={p.title} loading="lazy"/>:<div className="ms-work-placeholder">{p.title}</div>}</div><div className="ms-work-info"><small>{p.client==="Demo"?t.concept:t.project} · {p.sector}</small><h3>{p.title}</h3>{lang==="nl"&&<p>{p.desc}</p>}<span>{t.view} ↗</span></div></a>)}</div>{!projects.length&&<p className="ms-intro">{t.empty}</p>}
- </section><section className="ms-price-band"><div className="ms-shell"><h2>{lang==="nl"?"Jouw project als volgende?":lang==="en"?"Your project, next?":"Votre projet, ensuite ?"}</h2><div className="ms-actions"><Link href="/#planning" className="ms-button">{t.book}</Link><Link href="/pakket" className="ms-button secondary">{t.nav[3]}</Link></div></div></section>
- <footer className="ms-footer"><div className="ms-shell"><Link href="/" className="ms-brand"><b>MS</b> webdesign.</Link><span>{t.footer}</span><Link href="/login">{t.login}</Link><span>© {new Date().getFullYear()} MS Webdesign</span></div></footer></main>
+ const [lang,setLang]=useStudioLanguage();const [all,setAll]=useState(false);const t=copy[lang];const projects=PROJECTS.filter(p=>all||["bomaco","hippique"].includes(p.id));
+ return <StudioFrame lang={lang} onLanguage={setLang}><div className="studio-content"><StudioBack lang={lang} href="/websites"/><h1>Portfolio.</h1><div className="studio-portfolio-grid">{projects.map(p=><a key={p.id} href={p.url} className="studio-portfolio-item" target={p.external?"_blank":undefined} rel={p.external?"noopener noreferrer":undefined}><div className="studio-portfolio-image">{p.image?<img src={p.image} alt={p.title} loading="lazy"/>:<strong>{p.title}</strong>}</div><div className="studio-portfolio-label"><div><h2>{p.title}</h2><p>{p.client==="Demo"?t.concept:t.project} · {p.sector}</p></div><span>↗</span></div></a>)}</div><div className="studio-portfolio-footer"><button className="studio-secondary" onClick={()=>setAll(v=>!v)}>{all?t.filters[0]:t.filters[1]}</button><Link className="studio-secondary" href={localLink("/websites/configurator",lang)}>{lang==="nl"?"Stel je website samen":lang==="en"?"Build your website":"Composez votre site"} ↗</Link></div></div></StudioFrame>;
 }
